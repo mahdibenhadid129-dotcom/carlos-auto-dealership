@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="32%" r="72%">
+      <stop offset="0%" stop-color="#1e2d48"/>
+      <stop offset="55%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#070d19"/>
+    </radialGradient>
+    <linearGradient id="floor" x1="0" y1="305" x2="0" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1a2740"/>
+      <stop offset="40%" stop-color="#0d1526"/>
+      <stop offset="100%" stop-color="#060b14"/>
+    </linearGradient>
+    <linearGradient id="paint" x1="110" y1="120" x2="690" y2="305" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="50%" stop-color="#1e3a8a"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="250" y1="126" x2="480" y2="210" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#94a3b8" stop-opacity="0.52"/>
+      <stop offset="50%" stop-color="#1e293b" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#090f1a" stop-opacity="0.97"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="9" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <ellipse cx="400" cy="36" rx="300" ry="38" fill="#38bdf8" fill-opacity="0.16"/>
+  <rect x="195" y="22" width="410" height="4" rx="2" fill="#e2e8f0" fill-opacity="0.45"/>
+  <rect y="305" width="800" height="145" fill="url(#floor)"/>
+  <line x1="0" y1="305" x2="800" y2="305" stroke="#3b82f6" stroke-opacity="0.22" stroke-width="1.5"/>
+  <ellipse cx="400" cy="338" rx="320" ry="26" fill="#020617" fill-opacity="0.9"/>
+  <g transform="translate(0, 6)">
+    <path d="M104 266 L108 214 C110 198 126 190 162 186 L252 182 L292 126 C300 116 314 114 334 114 L468 114 C482 114 488 122 490 136 L494 188 L684 188 C694 188 698 194 698 206 L696 274 C694 288 680 294 654 294 L144 294 C118 294 104 284 104 266 Z" fill="url(#paint)" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1.5"/>
+    <path d="M132 204 L684 204" stroke="#ffffff" stroke-opacity="0.3" stroke-width="2.5"/>
+    <path d="M274 182 L306 128 L474 128 L478 182 Z" fill="url(#glass)" stroke="#cbd5e1" stroke-opacity="0.3" stroke-width="1.5"/>
+    <path d="M388 128 L386 182" stroke="#0b1120" stroke-width="10"/>
+    <line x1="494" y1="192" x2="494" y2="290" stroke="#020617" stroke-opacity="0.55" stroke-width="3"/>
+    <path d="M114 206 H154 V216 H124 V244 H154 V254 H114 Z" fill="#e0f2fe" filter="url(#glow)"/>
+    <rect x="684" y="200" width="11" height="50" rx="3" fill="#ef4444" fill-opacity="0.88"/>
+    <rect x="272" y="290" width="218" height="8" rx="4" fill="#334155"/>
+    <circle cx="206" cy="292" r="52" fill="#040812"/>
+    <circle cx="206" cy="292" r="44" fill="#0f172a" stroke="#1e293b" stroke-width="7"/>
+    <circle cx="206" cy="292" r="29" fill="#1e293b" stroke="#cbd5e1" stroke-width="3.5"/>
+    <circle cx="206" cy="292" r="10" fill="#cbd5e1"/>
+    <path d="M206 263 V321 M177 292 H235 M185 271 L227 313 M227 271 L185 313" stroke="#cbd5e1" stroke-width="3"/>
+    <circle cx="592" cy="292" r="52" fill="#040812"/>
+    <circle cx="592" cy="292" r="44" fill="#0f172a" stroke="#1e293b" stroke-width="7"/>
+    <circle cx="592" cy="292" r="29" fill="#1e293b" stroke="#cbd5e1" stroke-width="3.5"/>
+    <circle cx="592" cy="292" r="10" fill="#cbd5e1"/>
+    <path d="M592 263 V321 M563 292 H621 M571 271 L613 313 M613 271 L571 313" stroke="#cbd5e1" stroke-width="3"/>
+  </g>
+  <text x="400" y="422" text-anchor="middle" fill="#64748b" font-family="system-ui, -apple-system, sans-serif" font-size="11" letter-spacing="3.5" font-weight="600">FORD F-150 4X4 · SHOWROOM PLACEHOLDER</text>
+</svg>
