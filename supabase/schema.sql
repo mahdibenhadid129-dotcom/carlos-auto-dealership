@@ -209,6 +209,7 @@ CREATE TABLE IF NOT EXISTS public.site_settings (
   dealership_tagline TEXT NOT NULL DEFAULT 'AFFORDABLE QUALITY CARS • NATIONWIDE',
   phone_display TEXT NOT NULL DEFAULT '+1 (227) 209-2682',
   whatsapp_digits TEXT NOT NULL DEFAULT '12272092682',
+  contact_email TEXT NOT NULL DEFAULT 'carlosautosaledealership@gmail.com',
   hero_badge TEXT NOT NULL DEFAULT 'ESTABLISHED DEALERSHIP • FINANCING AVAILABLE',
   hero_headline TEXT NOT NULL DEFAULT 'PREMIUM QUALITY CARS.',
   hero_subheadline TEXT NOT NULL DEFAULT 'AFFORDABLE DOWN PAYMENTS.',
@@ -222,6 +223,10 @@ CREATE TABLE IF NOT EXISTS public.site_settings (
   legal_disclaimer TEXT NOT NULL DEFAULT 'Estimated monthly payments are for illustrative purposes only and do not constitute an official financing offer; final terms depend on down payment and verification.',
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Safe migration for existing databases missing contact_email
+ALTER TABLE public.site_settings
+  ADD COLUMN IF NOT EXISTS contact_email TEXT NOT NULL DEFAULT 'carlosautosaledealership@gmail.com';
 
 DROP TRIGGER IF EXISTS trg_site_settings_updated_at ON public.site_settings;
 CREATE TRIGGER trg_site_settings_updated_at

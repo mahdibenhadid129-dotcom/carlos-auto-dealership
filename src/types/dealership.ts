@@ -52,6 +52,7 @@ export interface SiteSettings {
   dealership_tagline: string;
   phone_display: string;
   whatsapp_digits: string;
+  contact_email: string;
   hero_badge: string;
   hero_headline: string;
   hero_subheadline: string;

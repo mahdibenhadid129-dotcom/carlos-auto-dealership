@@ -8,13 +8,16 @@ import {
   Gauge,
   Hash,
   Info,
+  Mail,
   Palette,
   Settings2,
+  ShieldCheck,
   X,
 } from "lucide-react";
 import { PreApprovalForm } from "@/components/PreApprovalForm";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import {
+  buildMailtoUrl,
   buildWhatsAppUrl,
   formatCurrency,
   formatMileage,
@@ -60,6 +63,10 @@ export function VehicleDetailModal({
       : [vehicle.image_url];
   const currentPhoto = photos[activePhotoIndex] || vehicle.image_url;
   const whatsappUrl = buildWhatsAppUrl(settings.whatsapp_digits, vehicle.title);
+  const emailUrl = buildMailtoUrl(
+    settings.contact_email,
+    `Inquiry about ${vehicle.title}`
+  );
 
   const specs = [
     { icon: Calendar, label: "Year", value: String(vehicle.year) },
@@ -261,15 +268,31 @@ export function VehicleDetailModal({
                   )}
               </div>
 
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-600/20 px-4 py-3 text-sm font-bold text-emerald-300 transition hover:bg-emerald-600/30 hover:text-white"
-              >
-                <WhatsAppIcon className="h-4 w-4 text-[#10B981]" />
-                <span>Inquire on WhatsApp ({settings.phone_display})</span>
-              </a>
+              {/* 1-Year Warranty Included Banner */}
+              <div className="mt-4 flex items-center justify-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs font-bold text-emerald-200">
+                <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-400" />
+                <span>1-Year Warranty Included with Every Vehicle</span>
+              </div>
+
+              <div className="mt-4 space-y-2.5">
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-600/20 px-4 py-3 text-sm font-bold text-emerald-300 transition hover:bg-emerald-600/30 hover:text-white"
+                >
+                  <WhatsAppIcon className="h-4 w-4 text-[#10B981]" />
+                  <span>Inquire on WhatsApp ({settings.phone_display})</span>
+                </a>
+
+                <a
+                  href={emailUrl}
+                  className="glow-btn-blue flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold text-white transition active:scale-[0.98]"
+                >
+                  <Mail className="h-4 w-4 shrink-0" />
+                  <span>Email Us Directly</span>
+                </a>
+              </div>
 
               {/* Mandatory Legal Disclaimer inside Financing Box */}
               <p className="mt-3.5 flex items-start gap-2 text-[11px] leading-relaxed text-slate-400">

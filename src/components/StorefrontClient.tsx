@@ -114,7 +114,7 @@ export function StorefrontClient({
                   key={vehicle.id}
                   vehicle={vehicle}
                   whatsappDigits={settings.whatsapp_digits}
-                  phoneNumber={settings.phone_display}
+                  contactEmail={settings.contact_email}
                   onSelect={setSelectedVehicle}
                 />
               ))}
@@ -170,7 +170,7 @@ export function StorefrontClient({
                     key={vehicle.id}
                     vehicle={vehicle}
                     whatsappDigits={settings.whatsapp_digits}
-                    phoneNumber={settings.phone_display}
+                    contactEmail={settings.contact_email}
                     onSelect={setSelectedVehicle}
                   />
                 ))}

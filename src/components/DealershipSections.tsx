@@ -6,9 +6,9 @@ import {
   CarFront,
   CheckCircle2,
   ClipboardCheck,
+  Mail,
   MapPin,
   MessageSquare,
-  Phone,
   ShieldCheck,
   Star,
   Truck,
@@ -16,7 +16,7 @@ import {
 import { BrandLogo } from "@/components/BrandLogo";
 import { PreApprovalForm } from "@/components/PreApprovalForm";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
-import { buildTelUrl, buildWhatsAppUrl } from "@/lib/validation";
+import { buildMailtoUrl, buildWhatsAppUrl } from "@/lib/validation";
 import type { SiteSettings, Vehicle } from "@/types/dealership";
 
 interface DealershipSectionsProps {
@@ -29,7 +29,7 @@ export function DealershipSections({
   vehicles,
 }: DealershipSectionsProps) {
   const whatsappHref = buildWhatsAppUrl(settings.whatsapp_digits);
-  const telHref = buildTelUrl(settings.phone_display || settings.whatsapp_digits);
+  const emailHref = buildMailtoUrl(settings.contact_email);
 
   const steps = [
     {
@@ -324,21 +324,28 @@ export function DealershipSections({
               <div className="card-luxury rounded-2xl p-6">
                 <div className="flex items-start gap-4">
                   <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-500/15 text-blue-400">
-                    <Phone className="h-5 w-5" />
+                    <Mail className="h-5 w-5" />
                   </span>
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-xs font-bold uppercase tracking-wider text-blue-400">
-                      Call or Text Us
+                      Email Us Directly
                     </p>
                     <a
-                      href={telHref}
-                      className="mt-1 block text-lg font-extrabold text-white transition hover:text-blue-400"
+                      href={emailHref}
+                      className="mt-1 block break-all text-base font-extrabold text-white transition hover:text-blue-400 sm:text-lg"
                     >
-                      {settings.phone_display}
+                      {settings.contact_email}
                     </a>
                     <p className="mt-1 text-xs text-slate-400">
-                      Available 7 days a week for inquiries, pre-approvals, and delivery scheduling.
+                      Email our dealership team anytime for vehicle details, pre-approval documents, or nationwide delivery quotes.
                     </p>
+                    <a
+                      href={emailHref}
+                      className="glow-btn-blue mt-4 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold text-white"
+                    >
+                      <Mail className="h-4 w-4" />
+                      <span>Email Us</span>
+                    </a>
                   </div>
                 </div>
               </div>

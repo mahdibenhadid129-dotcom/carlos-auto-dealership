@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ArrowRight, Check, Star } from "lucide-react";
+import { ArrowRight, Check, ShieldCheck, Star } from "lucide-react";
 import { buildWhatsAppUrl } from "@/lib/validation";
 import type { SiteSettings } from "@/types/dealership";
 
@@ -82,7 +82,7 @@ export function HeroSection({ settings }: HeroSectionProps) {
             {settings.hero_subtext}
           </p>
 
-          {/* 3 Feature Checkmarks */}
+          {/* Feature Checkmarks & Warranty Trust Badge */}
           <div className="mt-6 flex flex-wrap items-center gap-2.5">
             {[
               "Down Payments from $500",
@@ -97,6 +97,10 @@ export function HeroSection({ settings }: HeroSectionProps) {
                 <span>{benefit}</span>
               </div>
             ))}
+            <div className="inline-flex items-center gap-2 rounded-lg border border-blue-400/45 bg-blue-600/20 px-3 py-2 text-xs font-semibold text-blue-100 shadow-[0_0_16px_rgba(37,99,235,0.22)] backdrop-blur-sm sm:text-[13px]">
+              <ShieldCheck className="h-4 w-4 text-emerald-400 shrink-0" />
+              <span>1-Year Warranty Included</span>
+            </div>
           </div>
 
           {/* Clickable WhatsApp Line + "Send Us a DM for Info" */}

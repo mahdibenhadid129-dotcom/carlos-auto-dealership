@@ -1,10 +1,10 @@
 "use client";
 
 import React from "react";
-import { Phone } from "lucide-react";
+import { Mail, ShieldCheck } from "lucide-react";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import {
-  buildTelUrl,
+  buildMailtoUrl,
   buildWhatsAppUrl,
   formatCurrency,
 } from "@/lib/validation";
@@ -13,18 +13,21 @@ import type { Vehicle } from "@/types/dealership";
 interface VehicleCardProps {
   vehicle: Vehicle;
   whatsappDigits: string;
-  phoneNumber?: string;
+  contactEmail?: string;
   onSelect: (vehicle: Vehicle) => void;
 }
 
 export function VehicleCard({
   vehicle,
   whatsappDigits,
-  phoneNumber,
+  contactEmail,
   onSelect,
 }: VehicleCardProps) {
   const whatsappUrl = buildWhatsAppUrl(whatsappDigits, vehicle.title);
-  const telUrl = buildTelUrl(phoneNumber || whatsappDigits);
+  const emailUrl = buildMailtoUrl(
+    contactEmail || "carlosautosaledealership@gmail.com",
+    `Inquiry about ${vehicle.title}`
+  );
   const hasMonthlyPayment =
     vehicle.monthly_payment !== null && vehicle.monthly_payment > 0;
 
@@ -79,35 +82,42 @@ export function VehicleCard({
         {/* Trim / Specs Line (clamped to 1 line) */}
         <p className="mt-1 line-clamp-1 text-xs text-slate-400">{trimLine}</p>
 
-        {/* Clean 3-Column Pricing Mini-Box (Full Price, Down, Monthly) */}
-        <div className="mt-3 grid grid-cols-3 gap-1.5 rounded-xl border border-slate-700/60 bg-[#0A1221]/90 p-2 text-center">
-          <div className="min-w-0">
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-              Full Price
-            </p>
-            <p className="mt-0.5 truncate text-xs font-extrabold text-white sm:text-[13px]">
-              {formatCurrency(vehicle.price)}
-            </p>
+        {/* Clean 3-Column Pricing Mini-Box + 1-Year Warranty Included Row */}
+        <div className="mt-3 overflow-hidden rounded-xl border border-slate-700/60 bg-[#0A1221]/90">
+          <div className="grid grid-cols-3 gap-1.5 p-2 text-center">
+            <div className="min-w-0">
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                Full Price
+              </p>
+              <p className="mt-0.5 truncate text-xs font-extrabold text-white sm:text-[13px]">
+                {formatCurrency(vehicle.price)}
+              </p>
+            </div>
+
+            <div className="min-w-0 border-x border-slate-700/60 px-1">
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-blue-300">
+                Down
+              </p>
+              <p className="mt-0.5 truncate text-xs font-extrabold text-blue-400 sm:text-[13px]">
+                {formatCurrency(vehicle.down_payment)}
+              </p>
+            </div>
+
+            <div className="min-w-0">
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                Monthly
+              </p>
+              <p className="mt-0.5 truncate text-xs font-extrabold text-emerald-400 sm:text-[13px]">
+                {hasMonthlyPayment && vehicle.monthly_payment !== null
+                  ? `${formatCurrency(vehicle.monthly_payment)}/mo`
+                  : "Inquire"}
+              </p>
+            </div>
           </div>
 
-          <div className="min-w-0 border-x border-slate-700/60 px-1">
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-blue-300">
-              Down
-            </p>
-            <p className="mt-0.5 truncate text-xs font-extrabold text-blue-400 sm:text-[13px]">
-              {formatCurrency(vehicle.down_payment)}
-            </p>
-          </div>
-
-          <div className="min-w-0">
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-              Monthly
-            </p>
-            <p className="mt-0.5 truncate text-xs font-extrabold text-emerald-400 sm:text-[13px]">
-              {hasMonthlyPayment && vehicle.monthly_payment !== null
-                ? `${formatCurrency(vehicle.monthly_payment)}/mo`
-                : "Inquire"}
-            </p>
+          <div className="flex items-center justify-center gap-1.5 border-t border-blue-500/20 bg-blue-500/[0.08] px-2.5 py-1.5 text-[11px] font-bold tracking-wide text-blue-200">
+            <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+            <span>1-Year Warranty Included</span>
           </div>
         </div>
 
@@ -125,12 +135,12 @@ export function VehicleCard({
           </a>
 
           <a
-            href={telUrl}
+            href={emailUrl}
             onClick={(e) => e.stopPropagation()}
             className="glow-btn-blue inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-bold text-white transition active:scale-[0.98]"
           >
-            <Phone className="h-3.5 w-3.5 shrink-0" />
-            <span>Call Now</span>
+            <Mail className="h-3.5 w-3.5 shrink-0" />
+            <span>Email Us</span>
           </a>
         </div>
       </div>

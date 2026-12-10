@@ -9,9 +9,9 @@ import {
   ImagePlus,
   Loader2,
   LogOut,
+  Mail,
   MessageSquare,
   Pencil,
-  Phone,
   Plus,
   RefreshCw,
   Save,
@@ -25,7 +25,7 @@ import {
 import { BrandLogo } from "@/components/BrandLogo";
 import { VehicleCard } from "@/components/VehicleCard";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
-import { buildWhatsAppUrl, formatCurrency } from "@/lib/validation";
+import { buildMailtoUrl, buildWhatsAppUrl, formatCurrency } from "@/lib/validation";
 import type {
   BodyStyle,
   Lead,
@@ -1159,7 +1159,7 @@ export function AdminDashboard({
                     <VehicleCard
                       vehicle={previewVehicle}
                       whatsappDigits={settings.whatsapp_digits}
-                      phoneNumber={settings.phone_display}
+                      contactEmail={settings.contact_email}
                       onSelect={() => {}}
                     />
                   </div>
@@ -1320,11 +1320,14 @@ export function AdminDashboard({
 
                       <div className="flex flex-wrap items-center gap-2">
                         <a
-                          href={`tel:${lead.phone}`}
+                          href={buildMailtoUrl(
+                            lead.email,
+                            `Carlos Auto Dealership — Follow-up${lead.vehicle_title ? ` on ${lead.vehicle_title}` : ""}`
+                          )}
                           className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-[#121D32] px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:border-blue-400"
                         >
-                          <Phone className="h-3.5 w-3.5" />
-                          <span>Call</span>
+                          <Mail className="h-3.5 w-3.5" />
+                          <span>Email</span>
                         </a>
                         <a
                           href={buildWhatsAppUrl(
@@ -1569,6 +1572,24 @@ export function AdminDashboard({
                         })
                       }
                       placeholder="12272092682"
+                      className="w-full rounded-xl border border-slate-700 bg-[#0A1220] px-3.5 py-2.5 text-sm text-white focus:border-blue-500 focus:outline-none"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="mb-1 block text-xs font-semibold text-slate-300">
+                      Dealership Email (for Email Us buttons)
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      value={settings.contact_email}
+                      onChange={(e) =>
+                        setSettings({
+                          ...settings,
+                          contact_email: e.target.value,
+                        })
+                      }
+                      placeholder="carlosautosaledealership@gmail.com"
                       className="w-full rounded-xl border border-slate-700 bg-[#0A1220] px-3.5 py-2.5 text-sm text-white focus:border-blue-500 focus:outline-none"
                     />
                   </div>

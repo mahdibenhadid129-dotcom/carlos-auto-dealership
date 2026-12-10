@@ -60,11 +60,20 @@ export function buildWhatsAppUrl(
 }
 
 /**
- * Builds a clean tel:+<digits> direct call link from the owner's configured phone number.
+ * Builds a clean mailto: link using the owner's configured dealership email
+ * and an optional URL-encoded subject line.
  */
-export function buildTelUrl(phoneOrDigits: string): string {
-  const digits = sanitizeDigits(phoneOrDigits || "12272092682") || "12272092682";
-  return `tel:+${digits}`;
+export function buildMailtoUrl(email: string, subject?: string): string {
+  const cleanEmail =
+    sanitizeText(email || "carlosautosaledealership@gmail.com", 160)
+      .replace(/\s+/g, "")
+      .toLowerCase() || "carlosautosaledealership@gmail.com";
+
+  if (!subject) {
+    return `mailto:${cleanEmail}`;
+  }
+
+  return `mailto:${cleanEmail}?subject=${encodeURIComponent(subject)}`;
 }
 
 export function slugify(input: string): string {
@@ -156,6 +165,11 @@ export const siteSettingsSchema = z.object({
     .trim()
     .transform((val) => sanitizeDigits(val, 20))
     .refine((val) => val.length >= 10 && val.length <= 15, "Enter 10-15 digits for WhatsApp (including country code)."),
+  contact_email: z
+    .string()
+    .trim()
+    .email("Enter a valid dealership email address.")
+    .max(160),
   hero_badge: z.string().trim().min(2).max(140),
   hero_headline: z.string().trim().min(2).max(140),
   hero_subheadline: z.string().trim().min(2).max(140),

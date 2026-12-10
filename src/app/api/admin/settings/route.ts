@@ -57,6 +57,7 @@ export async function PUT(request: Request) {
     dealership_tagline: sanitizeText(s.dealership_tagline, 160),
     phone_display: sanitizeText(s.phone_display, 40),
     whatsapp_digits: s.whatsapp_digits,
+    contact_email: sanitizeText(s.contact_email, 160).toLowerCase(),
     hero_badge: sanitizeText(s.hero_badge, 140),
     hero_headline: sanitizeText(s.hero_headline, 140),
     hero_subheadline: sanitizeText(s.hero_subheadline, 140),

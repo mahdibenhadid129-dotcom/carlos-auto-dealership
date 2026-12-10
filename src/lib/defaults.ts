@@ -42,6 +42,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   dealership_tagline: "AFFORDABLE QUALITY CARS • NATIONWIDE",
   phone_display: "+1 (227) 209-2682",
   whatsapp_digits: "12272092682",
+  contact_email: "carlosautosaledealership@gmail.com",
   hero_badge: "ESTABLISHED DEALERSHIP • FINANCING AVAILABLE",
   hero_headline: "PREMIUM QUALITY CARS.",
   hero_subheadline: "AFFORDABLE DOWN PAYMENTS.",
