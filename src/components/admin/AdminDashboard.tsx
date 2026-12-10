@@ -1159,6 +1159,7 @@ export function AdminDashboard({
                     <VehicleCard
                       vehicle={previewVehicle}
                       whatsappDigits={settings.whatsapp_digits}
+                      phoneNumber={settings.phone_display}
                       onSelect={() => {}}
                     />
                   </div>
@@ -1495,7 +1496,7 @@ export function AdminDashboard({
                         }
                         className="rounded-lg border border-slate-700 px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white"
                       >
-                        Use Default Shield Emblem
+                        Use Official Carlos Logo
                       </button>
                     )}
                   </div>

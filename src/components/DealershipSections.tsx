@@ -13,9 +13,10 @@ import {
   Star,
   Truck,
 } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
 import { PreApprovalForm } from "@/components/PreApprovalForm";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
-import { buildWhatsAppUrl } from "@/lib/validation";
+import { buildTelUrl, buildWhatsAppUrl } from "@/lib/validation";
 import type { SiteSettings, Vehicle } from "@/types/dealership";
 
 interface DealershipSectionsProps {
@@ -28,7 +29,7 @@ export function DealershipSections({
   vehicles,
 }: DealershipSectionsProps) {
   const whatsappHref = buildWhatsAppUrl(settings.whatsapp_digits);
-  const telHref = `tel:+${settings.whatsapp_digits.replace(/[^\d]/g, "") || "12272092682"}`;
+  const telHref = buildTelUrl(settings.phone_display || settings.whatsapp_digits);
 
   const steps = [
     {
@@ -390,6 +391,13 @@ export function DealershipSections({
         </div>
 
         <div className="mx-auto max-w-[1360px] px-4 text-center sm:px-6 lg:px-8">
+          <div className="mb-4 flex justify-center">
+            <BrandLogo
+              dealershipName={settings.dealership_name}
+              logoUrl={settings.logo_url}
+              size="sm"
+            />
+          </div>
           <p className="text-xs font-medium text-slate-300 sm:text-sm">
             {settings.footer_text}
           </p>

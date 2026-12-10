@@ -1,131 +1,113 @@
 "use client";
 
 import React from "react";
-import { Car, ChevronDown, DollarSign, LayoutGrid, Search, Tag } from "lucide-react";
-import type { Vehicle, VehicleFilters } from "@/types/dealership";
+import { Calendar, Car, DollarSign, Search } from "lucide-react";
+import type { VehicleFilters } from "@/types/dealership";
 
 interface SearchBarProps {
-  vehicles: Vehicle[];
   filters: VehicleFilters;
   onChange: (next: VehicleFilters) => void;
   onSearch: () => void;
 }
 
-export function SearchBar({
-  vehicles,
-  filters,
-  onChange,
-  onSearch,
-}: SearchBarProps) {
-  const uniqueMakeModels = Array.from(
-    new Set(vehicles.map((v) => `${v.make} ${v.model}`))
-  ).sort();
-
-  const uniqueBodyStyles = Array.from(
-    new Set(vehicles.map((v) => v.body_style))
-  ).sort();
-
+export function SearchBar({ filters, onChange, onSearch }: SearchBarProps) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onSearch();
   };
 
   return (
-    <div className="relative z-20 mx-auto -mt-10 max-w-[1200px] px-4 sm:-mt-12 sm:px-6 lg:px-8">
+    <div className="relative z-20 mx-auto -mt-10 max-w-[1160px] px-4 sm:-mt-12 sm:px-6 lg:px-8">
       <form
         onSubmit={handleSubmit}
         aria-label="Search vehicle inventory"
-        className="relative overflow-hidden rounded-2xl border border-slate-700/70 bg-[#10192B]/95 p-3.5 shadow-[0_24px_60px_rgba(2,6,23,0.85)] backdrop-blur-md sm:p-4"
+        className="relative overflow-hidden rounded-2xl border border-blue-500/25 bg-[#0F172A]/95 p-4 shadow-[0_24px_60px_rgba(2,6,23,0.88)] backdrop-blur-md sm:p-5"
       >
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          {/* Price Range */}
-          <label className="relative flex items-center rounded-xl border border-slate-700/75 bg-[#152036] px-3.5 py-3 transition focus-within:border-blue-500/80">
-            <Tag className="mr-2.5 h-4 w-4 shrink-0 text-slate-400" />
-            <span className="sr-only">Price Range</span>
-            <select
-              value={filters.priceRange}
-              onChange={(e) =>
-                onChange({ ...filters, priceRange: e.target.value })
-              }
-              className="w-full appearance-none bg-transparent pr-6 text-sm font-medium text-slate-100 focus:outline-none [&>option]:bg-[#0F172A] [&>option]:text-slate-100"
+        <div className="grid grid-cols-1 items-end gap-3.5 sm:grid-cols-2 lg:grid-cols-12">
+          {/* Input 1: Max Price ($) */}
+          <div className="lg:col-span-3">
+            <label
+              htmlFor="search-max-price"
+              className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-300"
             >
-              <option value="">Price Range</option>
-              <option value="under-5000">Under $5,000</option>
-              <option value="5000-10000">$5,000 – $10,000</option>
-              <option value="10000-plus">$10,000+</option>
-            </select>
-            <ChevronDown className="pointer-events-none absolute right-3 h-4 w-4 text-slate-400" />
-          </label>
+              Max Price ($)
+            </label>
+            <div className="flex items-center rounded-xl border border-blue-500/25 bg-[#09111E] px-3.5 py-2.5 transition focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500/40">
+              <DollarSign className="mr-2 h-4 w-4 shrink-0 text-blue-400" />
+              <input
+                id="search-max-price"
+                type="number"
+                min={0}
+                step={100}
+                inputMode="numeric"
+                value={filters.maxPrice}
+                onChange={(e) =>
+                  onChange({ ...filters, maxPrice: e.target.value })
+                }
+                placeholder="Enter Max Price"
+                className="w-full bg-transparent text-sm font-medium text-white placeholder:text-slate-500 focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+              />
+            </div>
+          </div>
 
-          {/* Down Payment */}
-          <label className="relative flex items-center rounded-xl border border-slate-700/75 bg-[#152036] px-3.5 py-3 transition focus-within:border-blue-500/80">
-            <DollarSign className="mr-2.5 h-4 w-4 shrink-0 text-slate-400" />
-            <span className="sr-only">Down Payment</span>
-            <select
-              value={filters.downPayment}
-              onChange={(e) =>
-                onChange({ ...filters, downPayment: e.target.value })
-              }
-              className="w-full appearance-none bg-transparent pr-6 text-sm font-medium text-slate-100 focus:outline-none [&>option]:bg-[#0F172A] [&>option]:text-slate-100"
+          {/* Input 2: Car Make / Model */}
+          <div className="lg:col-span-4">
+            <label
+              htmlFor="search-make-model"
+              className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-300"
             >
-              <option value="">Down Payment</option>
-              <option value="500">$500 or Less</option>
-              <option value="1000">Up to $1,000</option>
-              <option value="2000">Up to $2,000</option>
-            </select>
-            <ChevronDown className="pointer-events-none absolute right-3 h-4 w-4 text-slate-400" />
-          </label>
+              Car Make / Model
+            </label>
+            <div className="flex items-center rounded-xl border border-blue-500/25 bg-[#09111E] px-3.5 py-2.5 transition focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500/40">
+              <Car className="mr-2 h-4 w-4 shrink-0 text-blue-400" />
+              <input
+                id="search-make-model"
+                type="text"
+                maxLength={80}
+                value={filters.makeModel}
+                onChange={(e) =>
+                  onChange({ ...filters, makeModel: e.target.value })
+                }
+                placeholder="Kia, Infiniti, Ford..."
+                className="w-full bg-transparent text-sm font-medium text-white placeholder:text-slate-500 focus:outline-none"
+              />
+            </div>
+          </div>
 
-          {/* Make / Model */}
-          <label className="relative flex items-center rounded-xl border border-slate-700/75 bg-[#152036] px-3.5 py-3 transition focus-within:border-blue-500/80">
-            <LayoutGrid className="mr-2.5 h-4 w-4 shrink-0 text-slate-400" />
-            <span className="sr-only">Make / Model</span>
-            <select
-              value={filters.makeModel}
-              onChange={(e) =>
-                onChange({ ...filters, makeModel: e.target.value })
-              }
-              className="w-full appearance-none bg-transparent pr-6 text-sm font-medium text-slate-100 focus:outline-none [&>option]:bg-[#0F172A] [&>option]:text-slate-100"
+          {/* Input 3: Year */}
+          <div className="lg:col-span-2">
+            <label
+              htmlFor="search-year"
+              className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-300"
             >
-              <option value="">Make / Model</option>
-              {uniqueMakeModels.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
-            <ChevronDown className="pointer-events-none absolute right-3 h-4 w-4 text-slate-400" />
-          </label>
+              Year
+            </label>
+            <div className="flex items-center rounded-xl border border-blue-500/25 bg-[#09111E] px-3.5 py-2.5 transition focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500/40">
+              <Calendar className="mr-2 h-4 w-4 shrink-0 text-blue-400" />
+              <input
+                id="search-year"
+                type="number"
+                min={1990}
+                max={2030}
+                inputMode="numeric"
+                value={filters.year}
+                onChange={(e) => onChange({ ...filters, year: e.target.value })}
+                placeholder="2021"
+                className="w-full bg-transparent text-sm font-medium text-white placeholder:text-slate-500 focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+              />
+            </div>
+          </div>
 
-          {/* Body Style */}
-          <label className="relative flex items-center rounded-xl border border-slate-700/75 bg-[#152036] px-3.5 py-3 transition focus-within:border-blue-500/80">
-            <Car className="mr-2.5 h-4 w-4 shrink-0 text-slate-400" />
-            <span className="sr-only">Body Style</span>
-            <select
-              value={filters.bodyStyle}
-              onChange={(e) =>
-                onChange({ ...filters, bodyStyle: e.target.value })
-              }
-              className="w-full appearance-none bg-transparent pr-6 text-sm font-medium text-slate-100 focus:outline-none [&>option]:bg-[#0F172A] [&>option]:text-slate-100"
+          {/* Submit Button: Search Cars */}
+          <div className="sm:col-span-2 lg:col-span-3">
+            <button
+              type="submit"
+              className="glow-btn-blue flex h-[44px] w-full items-center justify-center gap-2 rounded-xl px-5 text-sm font-bold text-white transition active:scale-[0.98]"
             >
-              <option value="">Body Style</option>
-              {uniqueBodyStyles.map((style) => (
-                <option key={style} value={style}>
-                  {style}
-                </option>
-              ))}
-            </select>
-            <ChevronDown className="pointer-events-none absolute right-3 h-4 w-4 text-slate-400" />
-          </label>
-
-          {/* Search Button */}
-          <button
-            type="submit"
-            className="glow-btn-blue inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold text-white transition active:scale-[0.98] sm:col-span-2 lg:col-span-1"
-          >
-            <Search className="h-4 w-4" />
-            <span>Search Inventory</span>
-          </button>
+              <Search className="h-4 w-4" />
+              <span>Search Cars</span>
+            </button>
+          </div>
         </div>
 
         {/* Signature bottom blue glow line under floating search bar */}

@@ -59,6 +59,14 @@ export function buildWhatsAppUrl(
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 }
 
+/**
+ * Builds a clean tel:+<digits> direct call link from the owner's configured phone number.
+ */
+export function buildTelUrl(phoneOrDigits: string): string {
+  const digits = sanitizeDigits(phoneOrDigits || "12272092682") || "12272092682";
+  return `tel:+${digits}`;
+}
+
 export function slugify(input: string): string {
   const base = sanitizeText(input, 80)
     .toLowerCase()

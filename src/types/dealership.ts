@@ -83,8 +83,7 @@ export interface Lead {
 }
 
 export interface VehicleFilters {
-  priceRange: string;
-  downPayment: string;
+  maxPrice: string;
   makeModel: string;
-  bodyStyle: string;
+  year: string;
 }

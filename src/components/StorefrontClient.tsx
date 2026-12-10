@@ -21,10 +21,9 @@ interface StorefrontClientProps {
 }
 
 const EMPTY_FILTERS: VehicleFilters = {
-  priceRange: "",
-  downPayment: "",
+  maxPrice: "",
   makeModel: "",
-  bodyStyle: "",
+  year: "",
 };
 
 export function StorefrontClient({
@@ -40,28 +39,27 @@ export function StorefrontClient({
   }, [vehicles]);
 
   const filteredVehicles = useMemo(() => {
+    const maxPriceStr = filters.maxPrice.trim();
+    const maxPriceVal = maxPriceStr !== "" ? Number(maxPriceStr) : NaN;
+    const query = filters.makeModel.trim().toLowerCase();
+    const yearStr = filters.year.trim();
+
     return vehicles.filter((v) => {
-      if (filters.priceRange === "under-5000" && v.price >= 5000) return false;
-      if (
-        filters.priceRange === "5000-10000" &&
-        (v.price < 5000 || v.price > 10000)
-      ) {
-        return false;
-      }
-      if (filters.priceRange === "10000-plus" && v.price < 10000) return false;
-
-      if (filters.downPayment) {
-        const maxDown = Number(filters.downPayment);
-        if (Number.isFinite(maxDown) && v.down_payment > maxDown) return false;
+      if (Number.isFinite(maxPriceVal) && maxPriceVal >= 0) {
+        if (v.price > maxPriceVal) return false;
       }
 
-      if (filters.makeModel) {
-        const makeModel = `${v.make} ${v.model}`;
-        if (makeModel !== filters.makeModel) return false;
+      if (query) {
+        const haystack = `${v.title} ${v.make} ${v.model} ${v.body_style}`.toLowerCase();
+        if (!haystack.includes(query)) return false;
       }
 
-      if (filters.bodyStyle && v.body_style !== filters.bodyStyle) {
-        return false;
+      if (yearStr) {
+        if (yearStr.length === 4) {
+          if (v.year !== Number(yearStr)) return false;
+        } else if (!String(v.year).includes(yearStr)) {
+          return false;
+        }
       }
 
       return true;
@@ -69,10 +67,7 @@ export function StorefrontClient({
   }, [vehicles, filters]);
 
   const hasActiveFilters = Boolean(
-    filters.priceRange ||
-      filters.downPayment ||
-      filters.makeModel ||
-      filters.bodyStyle
+    filters.maxPrice.trim() || filters.makeModel.trim() || filters.year.trim()
   );
 
   const handleSearch = () => {
@@ -90,13 +85,12 @@ export function StorefrontClient({
         <HeroSection settings={settings} />
 
         <SearchBar
-          vehicles={vehicles}
           filters={filters}
           onChange={setFilters}
           onSearch={handleSearch}
         />
 
-        {/* SPECIAL DEALS / FEATURED DEALS SECTION (Matches attached hero-to-featured layout) */}
+        {/* SPECIAL DEALS / FEATURED DEALS SECTION */}
         <section
           id="special-deals"
           className="scroll-mt-24 bg-[#09111E] pb-14 pt-14 sm:pb-16 sm:pt-16"
@@ -114,12 +108,13 @@ export function StorefrontClient({
               </p>
             </div>
 
-            <div className="mt-9 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="mt-9 grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 xl:grid-cols-4">
               {featuredVehicles.map((vehicle) => (
                 <VehicleCard
                   key={vehicle.id}
                   vehicle={vehicle}
                   whatsappDigits={settings.whatsapp_digits}
+                  phoneNumber={settings.phone_display}
                   onSelect={setSelectedVehicle}
                 />
               ))}
@@ -169,12 +164,13 @@ export function StorefrontClient({
             </div>
 
             {filteredVehicles.length > 0 ? (
-              <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+              <div className="mt-8 grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 xl:grid-cols-4">
                 {filteredVehicles.map((vehicle) => (
                   <VehicleCard
                     key={vehicle.id}
                     vehicle={vehicle}
                     whatsappDigits={settings.whatsapp_digits}
+                    phoneNumber={settings.phone_display}
                     onSelect={setSelectedVehicle}
                   />
                 ))}
@@ -182,7 +178,7 @@ export function StorefrontClient({
             ) : (
               <div className="mt-8 rounded-2xl border border-slate-700/70 bg-[#121D32] p-10 text-center">
                 <h3 className="text-lg font-bold text-white">
-                  No vehicles match those exact filters
+                  No vehicles match those exact search terms
                 </h3>
                 <p className="mt-2 text-sm text-slate-400">
                   Reset your search filters or message us directly on WhatsApp — we receive fresh repossessed and inspected vehicles weekly.
