@@ -285,11 +285,14 @@ export async function PATCH(
   if (sale.status !== "repossessed") {
     const { data: allSalePayments } = await owner.supabase
       .from("payments")
-      .select("status")
+      .select("*")
       .eq("sale_id", sale.id);
 
-    const rows = (allSalePayments || []) as Array<{ status: string }>;
-    const nonVoid = rows.filter((r) => r.status !== "void");
+    const rows = (allSalePayments || []) as Array<{
+      status: string;
+      deleted_at?: string | null;
+    }>;
+    const nonVoid = rows.filter((r) => !r.deleted_at && r.status !== "void");
     const allNonVoidPaid =
       nonVoid.length > 0 && nonVoid.every((r) => r.status === "paid");
 

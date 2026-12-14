@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export default async function PrivateOwnerConsolePage({
   searchParams,
 }: {
-  searchParams: Promise<{ reason?: string }>;
+  searchParams: Promise<{ reason?: string; tab?: string }>;
 }) {
   const params = await searchParams;
   const supabaseReady = isSupabaseConfigured();
@@ -26,6 +26,9 @@ export default async function PrivateOwnerConsolePage({
       />
     );
   }
+
+  const initialTab =
+    params.tab === "leads" || params.tab === "site" ? params.tab : "inventory";
 
   const [vehiclesRes, leadsRes, settingsRes] = await Promise.all([
     owner.supabase
@@ -64,6 +67,7 @@ export default async function PrivateOwnerConsolePage({
       initialVehicles={initialVehicles}
       initialLeads={initialLeads}
       initialSettings={initialSettings}
+      initialTab={initialTab}
     />
   );
 }

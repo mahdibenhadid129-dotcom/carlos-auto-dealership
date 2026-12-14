@@ -21,6 +21,9 @@ export interface Sale {
   first_due_date: string; // YYYY-MM-DD
   status: SaleStatus;
   notes: string;
+  deleted_at?: string | null;
+  deleted_by?: string | null;
+  delete_reason?: string | null;
   created_at: string;
   updated_at?: string;
 }
@@ -42,18 +45,36 @@ export interface Payment {
   void_reason: string | null;
   marked_by: string | null;
   marked_at: string | null;
+  deleted_at?: string | null;
+  deleted_by?: string | null;
+  delete_reason?: string | null;
   created_at?: string;
   updated_at?: string;
 }
 
-export type AuditAction = "marked_paid" | "undone" | "voided" | "repossessed";
+export type AuditAction =
+  | "marked_paid"
+  | "undone"
+  | "voided"
+  | "repossessed"
+  | "sale_deleted"
+  | "sale_restored"
+  | "sale_purged"
+  | "payment_deleted"
+  | "payment_restored"
+  | "payment_purged"
+  | "finance_reset"
+  | "finance_restored_all"
+  | "finance_purged_all";
 
 export interface PaymentAuditLog {
   id: string;
-  sale_id: string;
+  sale_id: string | null;
   payment_id: string | null;
   action: AuditAction;
   reason: string | null;
+  records_affected?: number | null;
+  metadata?: Record<string, unknown> | null;
   status_before: string | null;
   status_after: string | null;
   amount_before: number | null;

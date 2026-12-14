@@ -43,6 +43,7 @@ interface AdminDashboardProps {
   initialVehicles: Vehicle[];
   initialLeads: Lead[];
   initialSettings: SiteSettings;
+  initialTab?: AdminTab;
 }
 
 type AdminTab = "inventory" | "leads" | "site";
@@ -139,9 +140,10 @@ export function AdminDashboard({
   initialVehicles,
   initialLeads,
   initialSettings,
+  initialTab = "inventory",
 }: AdminDashboardProps) {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<AdminTab>("inventory");
+  const [activeTab, setActiveTab] = useState<AdminTab>(initialTab);
   const [vehicles, setVehicles] = useState<Vehicle[]>(initialVehicles);
   const [leads, setLeads] = useState<Lead[]>(initialLeads);
   const [settings, setSettings] = useState<SiteSettings>(initialSettings);

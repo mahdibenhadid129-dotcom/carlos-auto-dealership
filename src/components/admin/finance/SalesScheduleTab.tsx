@@ -10,6 +10,7 @@ import {
   Loader2,
   Phone,
   RotateCcw,
+  Trash2,
   X,
 } from "lucide-react";
 import {
@@ -30,7 +31,11 @@ import {
   getRowHighlightClass,
 } from "@/lib/finance-analytics";
 import { buildWhatsAppUrl } from "@/lib/validation";
-import type { PaymentAuditLog, SaleWithPayments } from "@/types/finance";
+import type {
+  Payment,
+  PaymentAuditLog,
+  SaleWithPayments,
+} from "@/types/finance";
 
 interface SalesScheduleTabProps {
   sales: SaleWithPayments[];
@@ -38,6 +43,17 @@ interface SalesScheduleTabProps {
   busyPaymentIds: Set<string>;
   onOpenPaymentModal: (state: PaymentActionModalState) => void;
   onRepossessSale: (sale: SaleWithPayments, reason: string) => Promise<void>;
+  onSoftDeleteSale: (
+    sale: SaleWithPayments,
+    confirmText: string,
+    reason: string,
+    returnVehicleToAvailable: boolean
+  ) => Promise<void>;
+  onSoftDeletePayment: (
+    payment: Payment,
+    sale: SaleWithPayments,
+    reason: string
+  ) => Promise<void>;
 }
 
 export function SalesScheduleTab({
@@ -46,16 +62,42 @@ export function SalesScheduleTab({
   busyPaymentIds,
   onOpenPaymentModal,
   onRepossessSale,
+  onSoftDeleteSale,
+  onSoftDeletePayment,
 }: SalesScheduleTabProps) {
   const todayIso = getTodayIsoDate();
+  const activeSales = sales.filter((s) => !s.deleted_at);
+
   const [expandedSaleId, setExpandedSaleId] = useState<string | null>(
-    sales[0]?.id || null
+    activeSales[0]?.id || null
   );
   const [auditOpenSaleId, setAuditOpenSaleId] = useState<string | null>(null);
+
+  // Repossess modal state
   const [repoTarget, setRepoTarget] = useState<SaleWithPayments | null>(null);
   const [repoReason, setRepoReason] = useState("");
   const [repoSubmitting, setRepoSubmitting] = useState(false);
   const [repoError, setRepoError] = useState<string | null>(null);
+
+  // Delete sale modal state
+  const [deleteSaleTarget, setDeleteSaleTarget] =
+    useState<SaleWithPayments | null>(null);
+  const [deleteSaleConfirmText, setDeleteSaleConfirmText] = useState("");
+  const [deleteSaleReason, setDeleteSaleReason] = useState("");
+  const [deleteSaleReturnVehicle, setDeleteSaleReturnVehicle] = useState(true);
+  const [deleteSaleSubmitting, setDeleteSaleSubmitting] = useState(false);
+  const [deleteSaleError, setDeleteSaleError] = useState<string | null>(null);
+
+  // Delete single payment modal state
+  const [deletePaymentTarget, setDeletePaymentTarget] = useState<{
+    payment: Payment;
+    sale: SaleWithPayments;
+  } | null>(null);
+  const [deletePaymentReason, setDeletePaymentReason] = useState("");
+  const [deletePaymentSubmitting, setDeletePaymentSubmitting] = useState(false);
+  const [deletePaymentError, setDeletePaymentError] = useState<string | null>(
+    null
+  );
 
   const handleConfirmRepossess = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -79,21 +121,95 @@ export function SalesScheduleTab({
     }
   };
 
-  if (sales.length === 0) {
+  const handleConfirmDeleteSale = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!deleteSaleTarget) return;
+    const typed = deleteSaleConfirmText.trim();
+    const matchesDelete = typed === "DELETE";
+    const matchesCustomer =
+      typed.toLowerCase() ===
+      deleteSaleTarget.customer_name.trim().toLowerCase();
+
+    if (!matchesDelete && !matchesCustomer) {
+      setDeleteSaleError(
+        `Type "${deleteSaleTarget.customer_name}" or "DELETE" to confirm.`
+      );
+      return;
+    }
+    if (deleteSaleReason.trim().length < 3) {
+      setDeleteSaleError("Please provide a deletion reason (at least 3 characters).");
+      return;
+    }
+
+    setDeleteSaleSubmitting(true);
+    setDeleteSaleError(null);
+    try {
+      await onSoftDeleteSale(
+        deleteSaleTarget,
+        typed,
+        deleteSaleReason.trim(),
+        deleteSaleReturnVehicle
+      );
+      setDeleteSaleTarget(null);
+      setDeleteSaleConfirmText("");
+      setDeleteSaleReason("");
+    } catch (err) {
+      setDeleteSaleError(
+        err instanceof Error ? err.message : "Failed to delete sale."
+      );
+    } finally {
+      setDeleteSaleSubmitting(false);
+    }
+  };
+
+  const handleConfirmDeletePayment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!deletePaymentTarget) return;
+    if (deletePaymentReason.trim().length < 3) {
+      setDeletePaymentError("Please enter a reason (at least 3 characters).");
+      return;
+    }
+
+    setDeletePaymentSubmitting(true);
+    setDeletePaymentError(null);
+    try {
+      await onSoftDeletePayment(
+        deletePaymentTarget.payment,
+        deletePaymentTarget.sale,
+        deletePaymentReason.trim()
+      );
+      setDeletePaymentTarget(null);
+      setDeletePaymentReason("");
+    } catch (err) {
+      setDeletePaymentError(
+        err instanceof Error ? err.message : "Failed to delete payment."
+      );
+    } finally {
+      setDeletePaymentSubmitting(false);
+    }
+  };
+
+  if (activeSales.length === 0) {
     return (
       <div className="rounded-2xl border border-slate-800 bg-[#111B2E] p-10 text-center">
-        <p className="text-sm font-bold text-slate-200">No sales recorded yet</p>
+        <p className="text-sm font-bold text-slate-200">No active sales recorded</p>
         <p className="mt-1 text-xs text-slate-400">
-          Mark a vehicle as sold in the Vehicles console to generate its payment schedule.
+          Mark a vehicle as sold in the Vehicles console to generate its payment
+          schedule, or restore deleted sales from the Trash tab.
         </p>
       </div>
     );
   }
 
+  const deleteSaleSummary = deleteSaleTarget
+    ? computeSaleSummary(deleteSaleTarget, todayIso)
+    : null;
+
   return (
     <div className="space-y-4">
-      {sales.map((sale) => {
+      {activeSales.map((sale) => {
         const isExpanded = expandedSaleId === sale.id;
+        const visiblePayments = sale.payments.filter((p) => !p.deleted_at);
         const summary = computeSaleSummary(sale, todayIso);
         const saleAudits = auditLogs.filter((a) => a.sale_id === sale.id);
         const showAudits = auditOpenSaleId === sale.id;
@@ -166,7 +282,7 @@ export function SalesScheduleTab({
                         setRepoReason("");
                         setRepoError(null);
                       }}
-                      className="inline-flex items-center gap-1 rounded-lg border border-red-500/40 bg-red-500/10 px-2.5 py-1.5 text-xs font-bold text-red-300 transition hover:bg-red-600 hover:text-white"
+                      className="inline-flex items-center gap-1 rounded-lg border border-amber-500/45 bg-amber-500/10 px-2.5 py-1.5 text-xs font-bold text-amber-300 transition hover:bg-amber-600 hover:text-white"
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
                       <span>Repossessed</span>
@@ -246,7 +362,7 @@ export function SalesScheduleTab({
               <div className="border-t border-slate-800 bg-[#0B1322] p-4 sm:p-5">
                 {/* Desktop Horizontally Scrollable Table with Sticky Switch Column */}
                 <div className="hidden overflow-x-auto md:block">
-                  <table className="w-full min-w-[780px] text-left text-xs">
+                  <table className="w-full min-w-[840px] text-left text-xs">
                     <thead>
                       <tr className="border-b border-slate-800 text-[10.5px] uppercase tracking-wider text-slate-400">
                         <th className="py-2.5 pr-3">#</th>
@@ -255,14 +371,14 @@ export function SalesScheduleTab({
                         <th className="py-2.5 pr-3 text-right">Amount</th>
                         <th className="py-2.5 pr-3 text-right">Interest</th>
                         <th className="py-2.5 pr-3 text-right">Principal</th>
-                        <th className="py-2.5 pr-3">Void</th>
+                        <th className="py-2.5 pr-3">Actions</th>
                         <th className="sticky right-0 z-10 bg-[#0B1322] py-2.5 pl-3 text-right shadow-[-8px_0_12px_rgba(9,17,30,0.75)]">
                           Paid Switch
                         </th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-800/75">
-                      {sale.payments.map((p) => {
+                      {visiblePayments.map((p) => {
                         const { state, daysUntilDue } = getPaymentRowState(
                           p,
                           todayIso
@@ -321,23 +437,38 @@ export function SalesScheduleTab({
                               {formatUsd(Number(p.principal_portion))}
                             </td>
                             <td className="py-3 pr-3">
-                              {p.status === "pending" &&
-                                sale.status !== "repossessed" && (
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      onOpenPaymentModal({
-                                        mode: "void",
-                                        payment: p,
-                                        sale,
-                                      })
-                                    }
-                                    className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-[#111B2E] px-2 py-1 text-[11px] font-semibold text-slate-300 transition hover:border-red-500/60 hover:text-red-300"
-                                  >
-                                    <Ban className="h-3 w-3" />
-                                    <span>Void</span>
-                                  </button>
-                                )}
+                              <div className="flex items-center gap-1.5">
+                                {p.status === "pending" &&
+                                  sale.status !== "repossessed" && (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        onOpenPaymentModal({
+                                          mode: "void",
+                                          payment: p,
+                                          sale,
+                                        })
+                                      }
+                                      className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-[#111B2E] px-2 py-1 text-[11px] font-semibold text-slate-300 transition hover:border-amber-500/60 hover:text-amber-300"
+                                    >
+                                      <Ban className="h-3 w-3" />
+                                      <span>Void</span>
+                                    </button>
+                                  )}
+                                <button
+                                  type="button"
+                                  title="Delete payment (move to Trash)"
+                                  onClick={() => {
+                                    setDeletePaymentTarget({ payment: p, sale });
+                                    setDeletePaymentReason("");
+                                    setDeletePaymentError(null);
+                                  }}
+                                  className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-[#111B2E] px-2 py-1 text-[11px] font-semibold text-slate-400 transition hover:border-red-500/60 hover:text-red-300"
+                                >
+                                  <Trash2 className="h-3 w-3" />
+                                  <span>Delete</span>
+                                </button>
+                              </div>
                             </td>
                             <td className="sticky right-0 z-10 bg-[#0B1322]/95 py-3 pl-3 text-right shadow-[-8px_0_12px_rgba(9,17,30,0.75)]">
                               <PaymentSwitchButton
@@ -356,7 +487,7 @@ export function SalesScheduleTab({
 
                 {/* Mobile Payment Cards (Switch Top-Right, Large Tap Target) */}
                 <div className="space-y-3 md:hidden">
-                  {sale.payments.map((p) => {
+                  {visiblePayments.map((p) => {
                     const { state, daysUntilDue } = getPaymentRowState(
                       p,
                       todayIso
@@ -426,9 +557,9 @@ export function SalesScheduleTab({
                           </div>
                         </div>
 
-                        {p.status === "pending" &&
-                          sale.status !== "repossessed" && (
-                            <div className="mt-2.5 flex justify-end border-t border-slate-800/70 pt-2">
+                        <div className="mt-2.5 flex justify-end gap-2 border-t border-slate-800/70 pt-2">
+                          {p.status === "pending" &&
+                            sale.status !== "repossessed" && (
                               <button
                                 type="button"
                                 onClick={() =>
@@ -438,20 +569,32 @@ export function SalesScheduleTab({
                                     sale,
                                   })
                                 }
-                                className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-[#111B2E] px-2.5 py-1 text-[11px] font-semibold text-slate-300 hover:border-red-500/60 hover:text-red-300"
+                                className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-[#111B2E] px-2.5 py-1 text-[11px] font-semibold text-slate-300 hover:border-amber-500/60 hover:text-amber-300"
                               >
                                 <Ban className="h-3 w-3" />
-                                <span>Void Payment</span>
+                                <span>Void</span>
                               </button>
-                            </div>
-                          )}
+                            )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setDeletePaymentTarget({ payment: p, sale });
+                              setDeletePaymentReason("");
+                              setDeletePaymentError(null);
+                            }}
+                            className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-[#111B2E] px-2.5 py-1 text-[11px] font-semibold text-slate-300 hover:border-red-500/60 hover:text-red-300"
+                          >
+                            <Trash2 className="h-3 w-3" />
+                            <span>Delete Payment</span>
+                          </button>
+                        </div>
                       </div>
                     );
                   })}
                 </div>
 
-                {/* Audit Trail Toggle */}
-                <div className="mt-4 border-t border-slate-800 pt-3">
+                {/* Footer Strip: Audit Trail + Visually Separated Delete Sale Action */}
+                <div className="mt-5 flex flex-col justify-between gap-3 border-t border-slate-800 pt-4 sm:flex-row sm:items-center">
                   <button
                     type="button"
                     onClick={() =>
@@ -466,60 +609,316 @@ export function SalesScheduleTab({
                     </span>
                   </button>
 
-                  {showAudits && (
-                    <div className="mt-3 space-y-2">
-                      {saleAudits.length === 0 ? (
-                        <p className="text-xs text-slate-500">
-                          No audit events recorded yet for this sale.
-                        </p>
-                      ) : (
-                        saleAudits.map((log) => (
-                          <div
-                            key={log.id}
-                            className="rounded-lg border border-slate-800 bg-[#111B2E] px-3 py-2 text-[11px] text-slate-300"
-                          >
-                            <div className="flex flex-wrap items-center justify-between gap-1">
-                              <span className="font-bold uppercase text-blue-300">
-                                {log.action.replace("_", " ")}
-                              </span>
-                              <span className="text-slate-500">
-                                {new Date(log.performed_at).toLocaleString()} ·{" "}
-                                {log.performed_by}
-                              </span>
-                            </div>
-                            {log.reason && (
-                              <p className="mt-0.5 text-amber-200">
-                                Reason: {log.reason}
-                              </p>
-                            )}
-                            {log.interest_after !== null && (
-                              <p className="mt-0.5 text-slate-400">
-                                Amount:{" "}
-                                {log.amount_before !== null
-                                  ? formatUsd(Number(log.amount_before))
-                                  : "—"}{" "}
-                                →{" "}
-                                {log.amount_after !== null
-                                  ? formatUsd(Number(log.amount_after))
-                                  : "—"}{" "}
-                                | Interest:{" "}
-                                {log.interest_before !== null
-                                  ? formatUsd(Number(log.interest_before))
-                                  : "—"}{" "}
-                                → {formatUsd(Number(log.interest_after))}
-                              </p>
-                            )}
-                          </div>
-                        ))
-                      )}
-                    </div>
-                  )}
+                  {/* Visually Separated Destructive Action */}
+                  <div className="border-t border-red-500/20 pt-3 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDeleteSaleTarget(sale);
+                        setDeleteSaleConfirmText("");
+                        setDeleteSaleReason("");
+                        setDeleteSaleReturnVehicle(sale.status !== "repossessed");
+                        setDeleteSaleError(null);
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/45 bg-red-500/10 px-3 py-1.5 text-xs font-bold text-red-300 transition hover:bg-red-600 hover:text-white"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      <span>Delete Sale</span>
+                    </button>
+                  </div>
                 </div>
+
+                {showAudits && (
+                  <div className="mt-3 space-y-2">
+                    {saleAudits.length === 0 ? (
+                      <p className="text-xs text-slate-500">
+                        No audit events recorded yet for this sale.
+                      </p>
+                    ) : (
+                      saleAudits.map((log) => (
+                        <div
+                          key={log.id}
+                          className="rounded-lg border border-slate-800 bg-[#111B2E] px-3 py-2 text-[11px] text-slate-300"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-1">
+                            <span className="font-bold uppercase text-blue-300">
+                              {log.action.replace(/_/g, " ")}
+                            </span>
+                            <span className="text-slate-500">
+                              {new Date(log.performed_at).toLocaleString()} ·{" "}
+                              {log.performed_by}
+                            </span>
+                          </div>
+                          {log.reason && (
+                            <p className="mt-0.5 text-amber-200">
+                              Reason: {log.reason}
+                            </p>
+                          )}
+                        </div>
+                      ))
+                    )}
+                  </div>
+                )}
               </div>
             )}
           </section>
         );
       })}
+
+      {/* Delete Sale Confirmation Modal (Soft Delete to Trash) */}
+      {deleteSaleTarget && deleteSaleSummary && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setDeleteSaleTarget(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#040812]/85 p-4 backdrop-blur-sm"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-2xl border border-red-500/45 bg-[#0F182B] p-5 shadow-2xl"
+          >
+            <div className="flex items-start justify-between gap-2 border-b border-slate-800 pb-3">
+              <div>
+                <p className="text-[11px] font-extrabold uppercase text-red-400">
+                  Soft Delete Sale → Move to Trash
+                </p>
+                <h3 className="text-base font-black text-white">
+                  Delete Sale Record
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDeleteSaleTarget(null)}
+                className="rounded-lg border border-slate-700 p-1 text-slate-300"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleConfirmDeleteSale} className="mt-4 space-y-4">
+              {/* Required Sale Summary Context */}
+              <div className="space-y-1.5 rounded-xl border border-slate-700/80 bg-[#0A1220] p-3.5 text-xs">
+                <div className="flex justify-between">
+                  <span className="text-slate-400">Customer:</span>
+                  <strong className="text-white">
+                    {deleteSaleTarget.customer_name}
+                  </strong>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-400">Vehicle:</span>
+                  <strong className="text-white">
+                    {deleteSaleTarget.vehicle_title}
+                  </strong>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-400">Contract Total:</span>
+                  <strong className="text-white">
+                    {formatUsd(deleteSaleSummary.contractPrice)}
+                  </strong>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-400">Already Collected:</span>
+                  <strong className="text-emerald-400">
+                    {formatUsd(deleteSaleSummary.collected)}
+                  </strong>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-400">Paid Payments:</span>
+                  <strong className="text-blue-300">
+                    {deleteSaleSummary.paidCount} of{" "}
+                    {deleteSaleSummary.activePaymentsCount}
+                  </strong>
+                </div>
+              </div>
+
+              {deleteSaleTarget.status !== "repossessed" && (
+                <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-blue-500/30 bg-blue-500/10 p-3 text-xs text-slate-200">
+                  <input
+                    type="checkbox"
+                    checked={deleteSaleReturnVehicle}
+                    onChange={(e) =>
+                      setDeleteSaleReturnVehicle(e.target.checked)
+                    }
+                    className="mt-0.5 h-4 w-4 rounded border-slate-600 bg-[#09111E]"
+                  />
+                  <span>
+                    Return <strong>{deleteSaleTarget.vehicle_title}</strong> back
+                    to <strong>Available</strong> on inventory?
+                  </span>
+                </label>
+              )}
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-300">
+                  Type{" "}
+                  <code className="text-red-300">
+                    {deleteSaleTarget.customer_name}
+                  </code>{" "}
+                  or <code className="text-red-300">DELETE</code> to confirm *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={deleteSaleConfirmText}
+                  onChange={(e) => setDeleteSaleConfirmText(e.target.value)}
+                  placeholder="DELETE"
+                  className="w-full rounded-xl border border-red-500/40 bg-[#09111E] px-3.5 py-2 text-sm font-bold text-white focus:border-red-500 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-300">
+                  Required Reason *
+                </label>
+                <textarea
+                  rows={2}
+                  required
+                  minLength={3}
+                  maxLength={500}
+                  value={deleteSaleReason}
+                  onChange={(e) => setDeleteSaleReason(e.target.value)}
+                  placeholder="e.g. Duplicate entry, buyer canceled before pickup..."
+                  className="w-full rounded-xl border border-slate-700 bg-[#09111E] px-3.5 py-2 text-xs text-white focus:border-red-500 focus:outline-none"
+                />
+              </div>
+
+              <p className="text-[11px] text-slate-400">
+                This sale and its payments will be moved to <strong>Trash</strong>{" "}
+                (soft delete) and hidden from all totals. You can restore it
+                anytime from the Trash tab.
+              </p>
+
+              {deleteSaleError && (
+                <p className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-300">
+                  {deleteSaleError}
+                </p>
+              )}
+
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setDeleteSaleTarget(null)}
+                  className="rounded-xl border border-slate-700 bg-[#121D32] px-4 py-2 text-xs font-bold text-slate-300"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={deleteSaleSubmitting}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 px-4 py-2 text-xs font-extrabold text-white hover:bg-red-500 disabled:opacity-60"
+                >
+                  {deleteSaleSubmitting && (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  )}
+                  <span>Move Sale to Trash</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Single Payment Confirmation Modal */}
+      {deletePaymentTarget && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setDeletePaymentTarget(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#040812]/85 p-4 backdrop-blur-sm"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-2xl border border-red-500/45 bg-[#0F182B] p-5 shadow-2xl"
+          >
+            <div className="flex items-start justify-between gap-2 border-b border-slate-800 pb-3">
+              <div>
+                <p className="text-[11px] font-extrabold uppercase text-red-400">
+                  Soft Delete Payment → Move to Trash
+                </p>
+                <h3 className="text-base font-black text-white">
+                  {deletePaymentTarget.sale.vehicle_title} —{" "}
+                  {formatInstallmentLabel(
+                    deletePaymentTarget.payment,
+                    deletePaymentTarget.sale.installments_count
+                  )}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDeletePaymentTarget(null)}
+                className="rounded-lg border border-slate-700 p-1 text-slate-300"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <form
+              onSubmit={handleConfirmDeletePayment}
+              className="mt-4 space-y-4"
+            >
+              <p className="text-xs text-slate-300">
+                Moving this{" "}
+                <strong className="text-white">
+                  {formatUsd(
+                    Number(
+                      deletePaymentTarget.payment.amount_received ??
+                        deletePaymentTarget.payment.amount
+                    )
+                  )}
+                </strong>{" "}
+                payment (Interest:{" "}
+                <strong className="text-emerald-400">
+                  {formatUsd(Number(deletePaymentTarget.payment.interest_portion))}
+                </strong>
+                ) to Trash recalculates all totals immediately. You can restore
+                it anytime from Trash.
+              </p>
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-300">
+                  Required Reason *
+                </label>
+                <textarea
+                  rows={2}
+                  required
+                  minLength={3}
+                  maxLength={500}
+                  value={deletePaymentReason}
+                  onChange={(e) => setDeletePaymentReason(e.target.value)}
+                  placeholder="e.g. Removed duplicate installment row"
+                  className="w-full rounded-xl border border-slate-700 bg-[#09111E] px-3.5 py-2 text-xs text-white focus:border-red-500 focus:outline-none"
+                />
+              </div>
+
+              {deletePaymentError && (
+                <p className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-300">
+                  {deletePaymentError}
+                </p>
+              )}
+
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setDeletePaymentTarget(null)}
+                  className="rounded-xl border border-slate-700 bg-[#121D32] px-4 py-2 text-xs font-bold text-slate-300"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={deletePaymentSubmitting}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 px-4 py-2 text-xs font-extrabold text-white hover:bg-red-500 disabled:opacity-60"
+                >
+                  {deletePaymentSubmitting && (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  )}
+                  <span>Move Payment to Trash</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Repossess Confirmation Modal */}
       {repoTarget && (
@@ -531,11 +930,11 @@ export function SalesScheduleTab({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-2xl border border-red-500/40 bg-[#0F182B] p-5 shadow-2xl"
+            className="w-full max-w-md rounded-2xl border border-amber-500/40 bg-[#0F182B] p-5 shadow-2xl"
           >
             <div className="flex items-start justify-between gap-2 border-b border-slate-800 pb-3">
               <div>
-                <p className="text-[11px] font-extrabold uppercase text-red-400">
+                <p className="text-[11px] font-extrabold uppercase text-amber-400">
                   Repossess Vehicle
                 </p>
                 <h3 className="text-base font-black text-white">
@@ -574,8 +973,8 @@ export function SalesScheduleTab({
                   maxLength={500}
                   value={repoReason}
                   onChange={(e) => setRepoReason(e.target.value)}
-                  placeholder="e.g. Missed 3 consecutive payments; vehicle recovered on 2026-12-14."
-                  className="w-full rounded-xl border border-slate-700 bg-[#09111E] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-red-500 focus:outline-none"
+                  placeholder="e.g. Missed 3 consecutive payments; vehicle recovered."
+                  className="w-full rounded-xl border border-slate-700 bg-[#09111E] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-amber-500 focus:outline-none"
                 />
               </div>
 
@@ -596,7 +995,7 @@ export function SalesScheduleTab({
                 <button
                   type="submit"
                   disabled={repoSubmitting}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 px-4 py-2 text-xs font-extrabold text-white hover:bg-red-500 disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 px-4 py-2 text-xs font-extrabold text-white hover:bg-amber-500 disabled:opacity-60"
                 >
                   {repoSubmitting && (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />

@@ -375,6 +375,55 @@ export const repossessSaleSchema = z.object({
     .max(500, "Reason is too long."),
 });
 
+export const softDeleteSaleSchema = z.object({
+  confirm_text: z.string().trim().min(1, "Confirmation text is required.").max(120),
+  reason: z
+    .string()
+    .trim()
+    .min(3, "Please provide a reason (at least 3 characters).")
+    .max(500, "Reason is too long."),
+  return_vehicle_to_available: z.boolean().default(true),
+});
+
+export const softDeletePaymentSchema = z.object({
+  reason: z
+    .string()
+    .trim()
+    .min(3, "Please provide a reason (at least 3 characters) to delete this payment.")
+    .max(500, "Reason is too long."),
+});
+
+export const permanentPurgeSchema = z.object({
+  confirm_phrase: z
+    .string()
+    .trim()
+    .refine(
+      (val) => val === "DELETE PERMANENTLY",
+      'Type "DELETE PERMANENTLY" exactly to confirm.'
+    ),
+  reason: z.string().trim().max(500).optional().default(""),
+});
+
+export const resetFinanceSchema = z.object({
+  password: z.string().min(8, "Enter your owner password to confirm.").max(128),
+  confirm_phrase: z
+    .string()
+    .trim()
+    .refine(
+      (val) => val === "RESET FINANCE",
+      'Type "RESET FINANCE" exactly to confirm.'
+    ),
+  reason: z
+    .string()
+    .trim()
+    .min(3, "Please provide a reason (at least 3 characters) for resetting finance data.")
+    .max(500, "Reason is too long."),
+  backup_confirmed: z.literal(true, {
+    message: "You must download a full finance backup before resetting.",
+  }),
+  return_vehicles_to_available: z.boolean().default(false),
+});
+
 export function buildCustomerCallHref(phone: string): string {
   const cleaned = phone.replace(/[^\d+]/g, "");
   return cleaned ? `tel:${cleaned}` : "#";

@@ -187,6 +187,7 @@ export function isPaymentExcludedUnpaidRepo(
   payment: Payment,
   sale: SaleWithPayments
 ): boolean {
+  if (sale.deleted_at || payment.deleted_at) return true;
   if (payment.status === "void") return true;
   if (sale.status === "repossessed" && payment.status !== "paid") return true;
   return false;
@@ -300,7 +301,9 @@ export function flattenAllPayments(
 ): EnrichedPaymentItem[] {
   const items: EnrichedPaymentItem[] = [];
   for (const sale of sales) {
+    if (sale.deleted_at) continue;
     for (const payment of sale.payments) {
+      if (payment.deleted_at) continue;
       const { state, daysUntilDue } = getPaymentRowState(payment, todayIso);
       items.push({
         payment,
@@ -347,6 +350,7 @@ export function computeDashboardAnalytics(
   const upcomingAndOverdue: EnrichedPaymentItem[] = [];
 
   for (const sale of sales) {
+    if (sale.deleted_at) continue;
     const saleDateIso = (sale.created_at || todayIso).slice(0, 10);
     if (isDateWithin(saleDateIso, bounds)) {
       carsSold++;
@@ -520,6 +524,7 @@ export function computeMonthlyInterestReport(
   const activeItems: EnrichedPaymentItem[] = [];
 
   for (const sale of sales) {
+    if (sale.deleted_at) continue;
     if (sale.created_at) {
       const saleM = getMonthKey(sale.created_at.slice(0, 10));
       if (saleM < minKey) minKey = saleM;
