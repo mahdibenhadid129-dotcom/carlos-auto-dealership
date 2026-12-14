@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  BadgeDollarSign,
   Car,
   CheckCircle2,
   ExternalLink,
@@ -18,11 +20,13 @@ import {
   Settings,
   Star,
   Trash2,
+  TrendingUp,
   Upload,
   Users,
   X,
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
+import { MarkAsSoldModal } from "@/components/admin/MarkAsSoldModal";
 import { VehicleCard } from "@/components/VehicleCard";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { buildMailtoUrl, buildWhatsAppUrl, formatCurrency } from "@/lib/validation";
@@ -158,6 +162,7 @@ export function AdminDashboard({
   // Settings save state
   const [savingSettings, setSavingSettings] = useState(false);
   const [refreshingLeads, setRefreshingLeads] = useState(false);
+  const [sellingVehicle, setSellingVehicle] = useState<Vehicle | null>(null);
 
   const showBanner = (type: "success" | "error", text: string) => {
     setBanner({ type, text });
@@ -609,6 +614,14 @@ export function AdminDashboard({
             <Settings className="h-4 w-4" />
             <span>Hero, Logo &amp; Site Text</span>
           </button>
+
+          <Link
+            href="/carlos-manage-8x42kp/finance"
+            className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-4 py-2 text-xs font-bold text-emerald-300 transition hover:bg-emerald-500/25 hover:text-white sm:text-sm"
+          >
+            <TrendingUp className="h-4 w-4" />
+            <span>Sales &amp; Profit</span>
+          </Link>
         </div>
       </header>
 
@@ -1194,12 +1207,17 @@ export function AdminDashboard({
                         />
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-1.5">
+                            {v.sale_status === "sold" && (
+                              <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-300">
+                                SOLD
+                              </span>
+                            )}
                             {v.is_featured && (
                               <span className="rounded bg-blue-600/25 px-1.5 py-0.5 text-[10px] font-bold text-blue-300">
                                 FEATURED
                               </span>
                             )}
-                            {!v.is_available && (
+                            {!v.is_available && v.sale_status !== "sold" && (
                               <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
                                 HIDDEN
                               </span>
@@ -1218,27 +1236,47 @@ export function AdminDashboard({
                         </div>
                       </div>
 
-                      <div className="mt-4 flex gap-2 border-t border-slate-800 pt-3">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEditingVehicleId(v.id);
-                            setVehicleForm(vehicleToForm(v));
-                            window.scrollTo({ top: 0, behavior: "smooth" });
-                          }}
-                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-blue-500/40 bg-blue-600/15 px-3 py-2 text-xs font-bold text-blue-300 transition hover:bg-blue-600/25 hover:text-white"
-                        >
-                          <Pencil className="h-3.5 w-3.5" />
-                          <span>Edit</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteVehicle(v)}
-                          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs font-bold text-red-300 transition hover:bg-red-500/25 hover:text-white"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                          <span>Delete</span>
-                        </button>
+                      <div className="mt-4 flex flex-col gap-2 border-t border-slate-800 pt-3">
+                        {v.sale_status === "sold" ? (
+                          <Link
+                            href="/carlos-manage-8x42kp/finance"
+                            className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 text-xs font-bold text-emerald-300 transition hover:bg-emerald-500/25 hover:text-white"
+                          >
+                            <TrendingUp className="h-3.5 w-3.5" />
+                            <span>View Sale &amp; Schedule</span>
+                          </Link>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setSellingVehicle(v)}
+                            className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-emerald-500/45 bg-emerald-600/20 px-3 py-2 text-xs font-extrabold text-emerald-300 transition hover:bg-emerald-600 hover:text-white"
+                          >
+                            <BadgeDollarSign className="h-3.5 w-3.5" />
+                            <span>Mark as Sold</span>
+                          </button>
+                        )}
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingVehicleId(v.id);
+                              setVehicleForm(vehicleToForm(v));
+                              window.scrollTo({ top: 0, behavior: "smooth" });
+                            }}
+                            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-blue-500/40 bg-blue-600/15 px-3 py-2 text-xs font-bold text-blue-300 transition hover:bg-blue-600/25 hover:text-white"
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                            <span>Edit</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteVehicle(v)}
+                            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs font-bold text-red-300 transition hover:bg-red-500/25 hover:text-white"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                            <span>Delete</span>
+                          </button>
+                        </div>
                       </div>
                     </div>
                   ))}
@@ -1812,6 +1850,26 @@ export function AdminDashboard({
           </form>
         )}
       </main>
+
+      <MarkAsSoldModal
+        vehicle={sellingVehicle}
+        onClose={() => setSellingVehicle(null)}
+        onUnauthorized={handleUnauthorized}
+        onSaleCreated={(sale, vehicleId) => {
+          setVehicles((prev) =>
+            prev.map((item) =>
+              item.id === vehicleId
+                ? { ...item, sale_status: "sold", is_available: false }
+                : item
+            )
+          );
+          setSellingVehicle(null);
+          showBanner(
+            "success",
+            `Sale recorded for ${sale.vehicle_title} (${sale.payments.length} scheduled payments generated). Open "Sales & Profit" to view the schedule.`
+          );
+        }}
+      />
     </div>
   );
 }

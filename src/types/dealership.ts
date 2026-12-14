@@ -32,6 +32,7 @@ export interface Vehicle {
   gallery_urls: string[];
   is_featured: boolean;
   is_available: boolean;
+  sale_status?: "available" | "sold";
   sort_order: number;
   created_at?: string;
   updated_at?: string;
