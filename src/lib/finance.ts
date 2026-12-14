@@ -336,3 +336,46 @@ export const createSaleSchema = z
       }
     }
   });
+
+export const paymentMutationSchema = z.discriminatedUnion("action", [
+  z.object({
+    action: z.literal("mark_paid"),
+    amount_received: z.coerce
+      .number()
+      .min(0, "Amount received cannot be negative.")
+      .max(1000000, "Amount received is too large."),
+    paid_at: z
+      .string()
+      .trim()
+      .refine(isValidIsoDate, "Enter a valid paid date (YYYY-MM-DD)."),
+  }),
+  z.object({
+    action: z.literal("undo"),
+    reason: z
+      .string()
+      .trim()
+      .min(3, "Please enter a reason (at least 3 characters) to undo this payment.")
+      .max(500, "Reason is too long."),
+  }),
+  z.object({
+    action: z.literal("void"),
+    reason: z
+      .string()
+      .trim()
+      .min(3, "Please enter a reason (at least 3 characters) to void this payment.")
+      .max(500, "Reason is too long."),
+  }),
+]);
+
+export const repossessSaleSchema = z.object({
+  reason: z
+    .string()
+    .trim()
+    .min(3, "Please provide a reason (at least 3 characters) for repossession.")
+    .max(500, "Reason is too long."),
+});
+
+export function buildCustomerCallHref(phone: string): string {
+  const cleaned = phone.replace(/[^\d+]/g, "");
+  return cleaned ? `tel:${cleaned}` : "#";
+}

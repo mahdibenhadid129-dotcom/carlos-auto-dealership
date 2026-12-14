@@ -34,6 +34,8 @@ export interface Payment {
   amount: number;
   interest_portion: number;
   principal_portion: number;
+  original_interest_portion?: number | null;
+  original_principal_portion?: number | null;
   status: PaymentStatus;
   paid_at: string | null;
   amount_received: number | null;
@@ -42,6 +44,24 @@ export interface Payment {
   marked_at: string | null;
   created_at?: string;
   updated_at?: string;
+}
+
+export type AuditAction = "marked_paid" | "undone" | "voided" | "repossessed";
+
+export interface PaymentAuditLog {
+  id: string;
+  sale_id: string;
+  payment_id: string | null;
+  action: AuditAction;
+  reason: string | null;
+  status_before: string | null;
+  status_after: string | null;
+  amount_before: number | null;
+  amount_after: number | null;
+  interest_before: number | null;
+  interest_after: number | null;
+  performed_by: string;
+  performed_at: string;
 }
 
 export interface ScheduledPaymentDraft {

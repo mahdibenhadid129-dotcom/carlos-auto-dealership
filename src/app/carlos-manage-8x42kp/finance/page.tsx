@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import React from "react";
-import { FinancePhase1View } from "@/components/admin/FinancePhase1View";
+import { FinanceWorkspace } from "@/components/admin/finance/FinanceWorkspace";
 import { getVerifiedOwner } from "@/lib/auth";
-import type { Payment, Sale, SaleWithPayments } from "@/types/finance";
+import type {
+  Payment,
+  PaymentAuditLog,
+  Sale,
+  SaleWithPayments,
+} from "@/types/finance";
 
 export const dynamic = "force-dynamic";
 
@@ -34,10 +39,12 @@ export default async function PrivateFinancePage() {
 
   if (salesError) {
     return (
-      <FinancePhase1View
+      <FinanceWorkspace
         ownerEmail={owner.user.email || "Owner"}
-        sales={[]}
+        initialSales={[]}
+        initialAuditLogs={[]}
         schemaMissing={salesError.code === "42P01"}
+        updateSqlMissing={false}
       />
     );
   }
@@ -60,16 +67,28 @@ export default async function PrivateFinancePage() {
     }
   }
 
+  const { data: auditRows, error: auditErr } = await owner.supabase
+    .from("payment_audit_logs")
+    .select("*")
+    .order("performed_at", { ascending: false })
+    .limit(500);
+
   const salesWithPayments: SaleWithPayments[] = sales.map((sale) => ({
     ...sale,
     payments: paymentsBySale.get(sale.id) || [],
   }));
 
   return (
-    <FinancePhase1View
+    <FinanceWorkspace
       ownerEmail={owner.user.email || "Owner"}
-      sales={salesWithPayments}
+      initialSales={salesWithPayments}
+      initialAuditLogs={
+        !auditErr && Array.isArray(auditRows)
+          ? (auditRows as PaymentAuditLog[])
+          : []
+      }
       schemaMissing={false}
+      updateSqlMissing={Boolean(auditErr && auditErr.code === "42P01")}
     />
   );
 }
