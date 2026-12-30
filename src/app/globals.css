@@ -43,6 +43,21 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.32);
 }
 
+.glow-btn-gold {
+  background: linear-gradient(135deg, #f5c96a 0%, #e0a938 52%, #c4881b 100%);
+  color: #08101e;
+  box-shadow:
+    0 0 20px rgba(224, 169, 56, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.48);
+}
+
+.glow-btn-gold:hover {
+  background: linear-gradient(135deg, #fbd784 0%, #ebb645 50%, #d39623 100%);
+  box-shadow:
+    0 0 26px rgba(235, 182, 69, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.62);
+}
+
 .card-luxury {
   background: linear-gradient(180deg, #162136 0%, #11192a 60%, #0e1625 100%);
   border: 1px solid rgba(148, 163, 184, 0.16);

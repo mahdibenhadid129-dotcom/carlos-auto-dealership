@@ -1,15 +1,16 @@
 "use client";
 
 import React from "react";
-import { ArrowRight, Check, ShieldCheck, Star } from "lucide-react";
-import { buildWhatsAppUrl } from "@/lib/validation";
+import { ArrowRight, Check, PhoneCall, ShieldCheck, Star } from "lucide-react";
+import { buildWhatsAppUrl, CALL_TEXT_PHONE_DISPLAY } from "@/lib/validation";
 import type { SiteSettings } from "@/types/dealership";
 
 interface HeroSectionProps {
   settings: SiteSettings;
+  onOpenCallOrText: () => void;
 }
 
-export function HeroSection({ settings }: HeroSectionProps) {
+export function HeroSection({ settings, onOpenCallOrText }: HeroSectionProps) {
   const whatsappHref = buildWhatsAppUrl(settings.whatsapp_digits);
 
   return (
@@ -103,15 +104,15 @@ export function HeroSection({ settings }: HeroSectionProps) {
             </div>
           </div>
 
-          {/* Clickable WhatsApp Line + "Send Us a DM for Info" */}
-          <div className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-300">
+          {/* Clickable WhatsApp Only Line + Call/Text Line */}
+          <div className="mt-5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-sm text-slate-300">
             <a
               href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-semibold text-white transition hover:text-blue-400"
+              className="font-semibold text-white transition hover:text-emerald-400"
             >
-              WhatsApp: {settings.phone_display}
+              WhatsApp Only: {settings.phone_display}
             </a>
             <span className="text-slate-500" aria-hidden="true">
               ·
@@ -124,10 +125,20 @@ export function HeroSection({ settings }: HeroSectionProps) {
             >
               Send Us a DM for Info
             </a>
+            <span className="text-slate-500" aria-hidden="true">
+              ·
+            </span>
+            <button
+              type="button"
+              onClick={onOpenCallOrText}
+              className="font-semibold text-amber-300 transition hover:text-amber-200"
+            >
+              Call / Text: {CALL_TEXT_PHONE_DISPLAY}
+            </button>
           </div>
 
-          {/* Dual CTA Buttons */}
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+          {/* CTA Buttons */}
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             <a
               href="#inventory"
               className="glow-btn-blue inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold text-white transition active:scale-[0.98] sm:px-7"
@@ -136,13 +147,22 @@ export function HeroSection({ settings }: HeroSectionProps) {
               <ArrowRight className="h-4 w-4" />
             </a>
 
+            <button
+              type="button"
+              onClick={onOpenCallOrText}
+              className="glow-btn-gold inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-black transition active:scale-[0.98]"
+            >
+              <PhoneCall className="h-4 w-4 shrink-0" />
+              <span>Call / Text: {CALL_TEXT_PHONE_DISPLAY}</span>
+            </button>
+
             <a
               href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-600/80 bg-[#121D32]/90 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition hover:border-blue-400/70 hover:bg-[#172540] active:scale-[0.98]"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-600/80 bg-[#121D32]/90 px-5 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition hover:border-emerald-400/70 hover:bg-[#172540] active:scale-[0.98]"
             >
-              <span>WhatsApp: {settings.phone_display}</span>
+              <span>WhatsApp Only: {settings.phone_display}</span>
             </a>
           </div>
         </div>

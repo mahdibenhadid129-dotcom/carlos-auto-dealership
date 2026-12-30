@@ -1,14 +1,19 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Mail, Menu, X } from "lucide-react";
+import { Mail, Menu, PhoneCall, X } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
-import { buildMailtoUrl, buildWhatsAppUrl } from "@/lib/validation";
+import {
+  buildMailtoUrl,
+  buildWhatsAppUrl,
+  CALL_TEXT_PHONE_DISPLAY,
+} from "@/lib/validation";
 import type { SiteSettings } from "@/types/dealership";
 
 interface HeaderProps {
   settings: SiteSettings;
+  onOpenCallOrText: () => void;
 }
 
 const NAV_ITEMS = [
@@ -20,7 +25,7 @@ const NAV_ITEMS = [
   { id: "contact", label: "Contact Us", href: "#contact" },
 ];
 
-export function Header({ settings }: HeaderProps) {
+export function Header({ settings, onOpenCallOrText }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("inventory");
 
@@ -55,17 +60,21 @@ export function Header({ settings }: HeaderProps) {
 
   return (
     <header className="sticky top-0 z-40 w-full bg-[#09111E]/95 backdrop-blur-md">
-      <div className="mx-auto flex h-[78px] max-w-[1360px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <BrandLogo
-          dealershipName={settings.dealership_name}
-          tagline={settings.dealership_tagline}
-          logoUrl={settings.logo_url}
-        />
+      {/* Strictly single compact horizontal row combining Logo, Nav Links, and Action Buttons */}
+      <div className="mx-auto flex h-[74px] max-w-[1440px] flex-nowrap items-center justify-between gap-2.5 px-4 sm:px-6 lg:px-6">
+        <div className="shrink-0">
+          <BrandLogo
+            dealershipName={settings.dealership_name}
+            tagline={settings.dealership_tagline}
+            logoUrl={settings.logo_url}
+            size="sm"
+          />
+        </div>
 
-        {/* Desktop Navigation */}
+        {/* Desktop Single-Line Navigation */}
         <nav
           aria-label="Primary navigation"
-          className="hidden items-center gap-6 xl:gap-7 lg:flex"
+          className="hidden min-w-0 flex-nowrap items-center gap-3.5 xl:gap-5 lg:flex"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = activeSection === item.id;
@@ -74,10 +83,8 @@ export function Header({ settings }: HeaderProps) {
                 key={item.id}
                 href={item.href}
                 onClick={() => setActiveSection(item.id)}
-                className={`relative py-2 text-[13.5px] font-medium transition-colors ${
-                  isActive
-                    ? "text-white"
-                    : "text-slate-300 hover:text-white"
+                className={`relative whitespace-nowrap py-2 text-[12.5px] font-medium transition-colors xl:text-[13px] ${
+                  isActive ? "text-white" : "text-slate-300 hover:text-white"
                 }`}
               >
                 {item.label}
@@ -92,45 +99,66 @@ export function Header({ settings }: HeaderProps) {
           })}
         </nav>
 
-        {/* Desktop WhatsApp Pill + Email Us CTA */}
-        <div className="hidden items-center gap-3 lg:flex">
+        {/* Desktop Compact Action Buttons (Single Row: WhatsApp Only + Call/Text + Email Us) */}
+        <div className="hidden shrink-0 flex-nowrap items-center gap-2 lg:flex">
           <a
             href={whatsappHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-2.5 rounded-lg border border-slate-700/70 bg-[#111B2E] px-3 py-1.5 transition hover:border-emerald-500/50 hover:bg-[#152238]"
+            title={`WhatsApp Only: ${settings.phone_display}`}
+            className="flex items-center gap-2 whitespace-nowrap rounded-lg border border-slate-700/70 bg-[#111B2E] px-2.5 py-1.5 transition hover:border-emerald-500/50 hover:bg-[#152238]"
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-500/15 text-[#10B981]">
-              <WhatsAppIcon className="h-4 w-4" />
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-[#10B981]">
+              <WhatsAppIcon className="h-3.5 w-3.5" />
             </span>
             <span className="flex flex-col leading-tight">
-              <span className="text-[10px] font-medium text-slate-400">
-                WhatsApp
+              <span className="text-[9.5px] font-semibold uppercase tracking-wide text-emerald-400">
+                WhatsApp Only
               </span>
-              <span className="text-[13px] font-semibold text-white">
+              <span className="text-[12px] font-semibold text-white">
                 {settings.phone_display}
               </span>
             </span>
           </a>
 
+          <button
+            type="button"
+            onClick={onOpenCallOrText}
+            className="glow-btn-gold inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-left transition active:scale-[0.98]"
+          >
+            <PhoneCall className="h-3.5 w-3.5 shrink-0" />
+            <span className="flex flex-col leading-tight">
+              <span className="text-[9.5px] font-extrabold uppercase tracking-wide text-[#08101E]/80">
+                Call or Text
+              </span>
+              <span className="hidden text-[12px] font-black text-[#08101E] 2xl:inline">
+                {CALL_TEXT_PHONE_DISPLAY}
+              </span>
+              <span className="text-[11.5px] font-black text-[#08101E] 2xl:hidden">
+                (629) 270-5318
+              </span>
+            </span>
+          </button>
+
           <a
             href={emailHref}
-            className="glow-btn-blue inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-[13.5px] font-semibold text-white transition active:scale-[0.98]"
+            className="glow-btn-blue inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-[12.5px] font-semibold text-white transition active:scale-[0.98]"
           >
-            <Mail className="h-4 w-4" />
+            <Mail className="h-3.5 w-3.5 shrink-0" />
             <span>Email Us</span>
           </a>
         </div>
 
-        {/* Mobile Quick Email CTA + Hamburger */}
-        <div className="flex items-center gap-2 lg:hidden">
-          <a
-            href={emailHref}
-            className="glow-btn-blue inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-white"
+        {/* Mobile Single-Row Quick Actions + Hamburger */}
+        <div className="flex shrink-0 items-center gap-2 lg:hidden">
+          <button
+            type="button"
+            onClick={onOpenCallOrText}
+            className="glow-btn-gold inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-black"
           >
-            <Mail className="h-3.5 w-3.5" />
-            <span>Email Us</span>
-          </a>
+            <PhoneCall className="h-3.5 w-3.5 shrink-0" />
+            <span>Call / Text</span>
+          </button>
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
@@ -182,6 +210,18 @@ export function Header({ settings }: HeaderProps) {
           </nav>
 
           <div className="mt-4 flex flex-col gap-2.5 border-t border-slate-800 pt-4">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onOpenCallOrText();
+              }}
+              className="glow-btn-gold flex items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-black"
+            >
+              <PhoneCall className="h-4 w-4" />
+              <span>Call / Text: {CALL_TEXT_PHONE_DISPLAY}</span>
+            </button>
+
             <a
               href={whatsappHref}
               target="_blank"
@@ -189,8 +229,9 @@ export function Header({ settings }: HeaderProps) {
               className="flex items-center justify-center gap-2 rounded-lg border border-emerald-500/40 bg-[#111B2E] px-4 py-3 text-sm font-semibold text-white"
             >
               <WhatsAppIcon className="h-4 w-4 text-[#10B981]" />
-              <span>WhatsApp: {settings.phone_display}</span>
+              <span>WhatsApp Only: {settings.phone_display}</span>
             </a>
+
             <a
               href={emailHref}
               className="glow-btn-blue flex items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold text-white"

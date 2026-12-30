@@ -1,11 +1,12 @@
 "use client";
 
 import React from "react";
-import { Mail, ShieldCheck } from "lucide-react";
+import { Mail, PhoneCall, ShieldCheck } from "lucide-react";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import {
   buildMailtoUrl,
   buildWhatsAppUrl,
+  CALL_TEXT_PHONE_DISPLAY,
   formatCurrency,
 } from "@/lib/validation";
 import type { Vehicle } from "@/types/dealership";
@@ -14,14 +15,18 @@ interface VehicleCardProps {
   vehicle: Vehicle;
   whatsappDigits: string;
   contactEmail?: string;
+  callTextPhoneDisplay?: string;
   onSelect: (vehicle: Vehicle) => void;
+  onCallOrText?: (vehicle: Vehicle) => void;
 }
 
 export function VehicleCard({
   vehicle,
   whatsappDigits,
   contactEmail,
+  callTextPhoneDisplay = CALL_TEXT_PHONE_DISPLAY,
   onSelect,
+  onCallOrText,
 }: VehicleCardProps) {
   const whatsappUrl = buildWhatsAppUrl(whatsappDigits, vehicle.title);
   const emailUrl = buildMailtoUrl(
@@ -121,27 +126,43 @@ export function VehicleCard({
           </div>
         </div>
 
-        {/* Bottom Dual Action Buttons (Aligned Straight Across Every Card) */}
-        <div className="mt-auto grid grid-cols-2 gap-2 pt-4">
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={(e) => e.stopPropagation()}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#10B981] px-3 py-2.5 text-xs font-bold text-white shadow-[0_0_16px_rgba(16,185,129,0.3)] transition hover:bg-[#059669] active:scale-[0.98]"
-          >
-            <WhatsAppIcon className="h-3.5 w-3.5 shrink-0" />
-            <span>WhatsApp</span>
-          </a>
+        {/* Bottom Action Container: Side-by-Side WhatsApp + Email Us, then Full-Width Call / Text */}
+        <div className="mt-auto space-y-2 pt-4">
+          <div className="grid grid-cols-2 gap-2">
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#10B981] px-3 py-2.5 text-xs font-bold text-white shadow-[0_0_16px_rgba(16,185,129,0.3)] transition hover:bg-[#059669] active:scale-[0.98]"
+            >
+              <WhatsAppIcon className="h-3.5 w-3.5 shrink-0" />
+              <span>WhatsApp</span>
+            </a>
 
-          <a
-            href={emailUrl}
-            onClick={(e) => e.stopPropagation()}
-            className="glow-btn-blue inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-bold text-white transition active:scale-[0.98]"
+            <a
+              href={emailUrl}
+              onClick={(e) => e.stopPropagation()}
+              className="glow-btn-blue inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-bold text-white transition active:scale-[0.98]"
+            >
+              <Mail className="h-3.5 w-3.5 shrink-0" />
+              <span>Email Us</span>
+            </a>
+          </div>
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onCallOrText?.(vehicle);
+            }}
+            className="glow-btn-gold flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-black tracking-tight transition duration-200 active:scale-[0.98]"
           >
-            <Mail className="h-3.5 w-3.5 shrink-0" />
-            <span>Email Us</span>
-          </a>
+            <PhoneCall className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">
+              Call / Text: {callTextPhoneDisplay}
+            </span>
+          </button>
         </div>
       </div>
     </article>

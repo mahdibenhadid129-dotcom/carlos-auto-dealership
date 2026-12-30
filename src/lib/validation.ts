@@ -76,6 +76,42 @@ export function buildMailtoUrl(email: string, subject?: string): string {
   return `mailto:${cleanEmail}?subject=${encodeURIComponent(subject)}`;
 }
 
+export const CALL_TEXT_PHONE_DISPLAY = "+1 (629) 270-5318";
+export const CALL_TEXT_PHONE_DIGITS = "16292705318";
+
+export interface SmsVehicleContext {
+  year: number;
+  title: string;
+  price: number;
+  down_payment: number;
+}
+
+export function buildCallTelUrl(digits = CALL_TEXT_PHONE_DIGITS): string {
+  const cleanDigits = sanitizeDigits(digits || CALL_TEXT_PHONE_DIGITS) || CALL_TEXT_PHONE_DIGITS;
+  return `tel:+${cleanDigits}`;
+}
+
+export function buildSmsInquiryMessage(
+  vehicle?: SmsVehicleContext | null
+): string {
+  if (vehicle) {
+    return `Hi Carlos Auto Dealership, I'm interested in the ${vehicle.year} ${vehicle.title} listed at ${formatCurrency(vehicle.price)} (${formatCurrency(vehicle.down_payment)} down). Is it still available?`;
+  }
+  return "Hi Carlos Auto Dealership, I'm interested in viewing your available vehicles. Can we connect?";
+}
+
+/**
+ * Builds an iOS + Android compatible SMS deep link using sms:+<digits>?&body=...
+ */
+export function buildSmsUrl(
+  digits = CALL_TEXT_PHONE_DIGITS,
+  vehicle?: SmsVehicleContext | null
+): string {
+  const cleanDigits = sanitizeDigits(digits || CALL_TEXT_PHONE_DIGITS) || CALL_TEXT_PHONE_DIGITS;
+  const message = buildSmsInquiryMessage(vehicle);
+  return `sms:+${cleanDigits}?&body=${encodeURIComponent(message)}`;
+}
+
 export function slugify(input: string): string {
   const base = sanitizeText(input, 80)
     .toLowerCase()

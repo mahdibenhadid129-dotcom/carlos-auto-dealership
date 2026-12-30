@@ -9,6 +9,7 @@ import {
   Mail,
   MapPin,
   MessageSquare,
+  PhoneCall,
   ShieldCheck,
   Star,
   Truck,
@@ -16,17 +17,23 @@ import {
 import { BrandLogo } from "@/components/BrandLogo";
 import { PreApprovalForm } from "@/components/PreApprovalForm";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
-import { buildMailtoUrl, buildWhatsAppUrl } from "@/lib/validation";
+import {
+  buildMailtoUrl,
+  buildWhatsAppUrl,
+  CALL_TEXT_PHONE_DISPLAY,
+} from "@/lib/validation";
 import type { SiteSettings, Vehicle } from "@/types/dealership";
 
 interface DealershipSectionsProps {
   settings: SiteSettings;
   vehicles: Vehicle[];
+  onOpenCallOrText: () => void;
 }
 
 export function DealershipSections({
   settings,
   vehicles,
+  onOpenCallOrText,
 }: DealershipSectionsProps) {
   const whatsappHref = buildWhatsAppUrl(settings.whatsapp_digits);
   const emailHref = buildMailtoUrl(settings.contact_email);
@@ -300,23 +307,53 @@ export function DealershipSections({
                   </span>
                   <div>
                     <p className="text-xs font-bold uppercase tracking-wider text-emerald-400">
-                      WhatsApp Direct Line
+                      WhatsApp Only Direct Line
                     </p>
                     <p className="mt-1 text-lg font-extrabold text-white">
-                      {settings.phone_display}
+                      {settings.phone_display}{" "}
+                      <span className="ml-1 rounded bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-300">
+                        WhatsApp Only
+                      </span>
                     </p>
                     <p className="mt-1 text-xs text-slate-400">
-                      Send Us a DM for Info — get instant availability, extra photos, and delivery quotes.
+                      Send Us a DM for Info — get instant availability, extra photos, and delivery quotes on WhatsApp.
                     </p>
                     <a
                       href={whatsappHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="glow-btn-blue mt-4 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold text-white"
+                      className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#10B981] px-4 py-2.5 text-xs font-bold text-white shadow-[0_0_16px_rgba(16,185,129,0.3)] transition hover:bg-[#059669]"
                     >
-                      <WhatsAppIcon className="h-4 w-4 text-emerald-300" />
+                      <WhatsAppIcon className="h-4 w-4 text-white" />
                       <span>Message on WhatsApp</span>
                     </a>
+                  </div>
+                </div>
+              </div>
+
+              <div className="card-luxury rounded-2xl p-6">
+                <div className="flex items-start gap-4">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-400/15 text-amber-300">
+                    <PhoneCall className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-wider text-amber-300">
+                      Direct Call or Text Line
+                    </p>
+                    <p className="mt-1 text-lg font-extrabold text-white">
+                      {CALL_TEXT_PHONE_DISPLAY}
+                    </p>
+                    <p className="mt-1 text-xs text-slate-400">
+                      Speak with our team directly or send a quick SMS text message about any vehicle in stock.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={onOpenCallOrText}
+                      className="glow-btn-gold mt-4 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-black transition active:scale-[0.98]"
+                    >
+                      <PhoneCall className="h-4 w-4" />
+                      <span>Call / Text: {CALL_TEXT_PHONE_DISPLAY}</span>
+                    </button>
                   </div>
                 </div>
               </div>
@@ -404,6 +441,32 @@ export function DealershipSections({
               logoUrl={settings.logo_url}
               size="sm"
             />
+          </div>
+          <div className="mb-4 flex flex-wrap items-center justify-center gap-3 text-xs">
+            <button
+              type="button"
+              onClick={onOpenCallOrText}
+              className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-400/10 px-3.5 py-1.5 font-bold text-amber-200 transition hover:bg-amber-400/20 hover:text-white"
+            >
+              <PhoneCall className="h-3.5 w-3.5 text-amber-300" />
+              <span>Call / Text: {CALL_TEXT_PHONE_DISPLAY}</span>
+            </button>
+            <a
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-3.5 py-1.5 font-semibold text-emerald-200 transition hover:bg-emerald-500/20 hover:text-white"
+            >
+              <WhatsAppIcon className="h-3.5 w-3.5 text-[#10B981]" />
+              <span>WhatsApp Only: {settings.phone_display}</span>
+            </a>
+            <a
+              href={emailHref}
+              className="inline-flex items-center gap-1.5 rounded-full border border-blue-500/35 bg-blue-500/10 px-3.5 py-1.5 font-semibold text-blue-200 transition hover:bg-blue-500/20 hover:text-white"
+            >
+              <Mail className="h-3.5 w-3.5 text-blue-400" />
+              <span>{settings.contact_email}</span>
+            </a>
           </div>
           <p className="text-xs font-medium text-slate-300 sm:text-sm">
             {settings.footer_text}

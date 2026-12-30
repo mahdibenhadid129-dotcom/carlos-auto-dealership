@@ -2,13 +2,17 @@
 
 import React, { useMemo, useState } from "react";
 import { RotateCcw, SlidersHorizontal } from "lucide-react";
+import { CallOrTextModal } from "@/components/CallOrTextModal";
 import { DealershipSections } from "@/components/DealershipSections";
 import { Header } from "@/components/Header";
 import { HeroSection } from "@/components/HeroSection";
 import { SearchBar } from "@/components/SearchBar";
 import { VehicleCard } from "@/components/VehicleCard";
 import { VehicleDetailModal } from "@/components/VehicleDetailModal";
-import { buildWhatsAppUrl } from "@/lib/validation";
+import {
+  buildWhatsAppUrl,
+  type SmsVehicleContext,
+} from "@/lib/validation";
 import type {
   SiteSettings,
   Vehicle,
@@ -32,6 +36,24 @@ export function StorefrontClient({
 }: StorefrontClientProps) {
   const [filters, setFilters] = useState<VehicleFilters>(EMPTY_FILTERS);
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
+  const [callOrTextModal, setCallOrTextModal] = useState<{
+    open: boolean;
+    vehicle: SmsVehicleContext | null;
+  }>({ open: false, vehicle: null });
+
+  const openCallOrText = (vehicle: Vehicle | null = null) => {
+    setCallOrTextModal({
+      open: true,
+      vehicle: vehicle
+        ? {
+            year: vehicle.year,
+            title: vehicle.title,
+            price: vehicle.price,
+            down_payment: vehicle.down_payment,
+          }
+        : null,
+    });
+  };
 
   const featuredVehicles = useMemo(() => {
     const marked = vehicles.filter((v) => v.is_featured);
@@ -50,7 +72,8 @@ export function StorefrontClient({
       }
 
       if (query) {
-        const haystack = `${v.title} ${v.make} ${v.model} ${v.body_style}`.toLowerCase();
+        const haystack =
+          `${v.title} ${v.make} ${v.model} ${v.body_style}`.toLowerCase();
         if (!haystack.includes(query)) return false;
       }
 
@@ -79,10 +102,13 @@ export function StorefrontClient({
 
   return (
     <div className="min-h-screen bg-[#09111E] text-slate-100">
-      <Header settings={settings} />
+      <Header settings={settings} onOpenCallOrText={() => openCallOrText(null)} />
 
       <main>
-        <HeroSection settings={settings} />
+        <HeroSection
+          settings={settings}
+          onOpenCallOrText={() => openCallOrText(null)}
+        />
 
         <SearchBar
           filters={filters}
@@ -116,6 +142,7 @@ export function StorefrontClient({
                   whatsappDigits={settings.whatsapp_digits}
                   contactEmail={settings.contact_email}
                   onSelect={setSelectedVehicle}
+                  onCallOrText={(v) => openCallOrText(v)}
                 />
               ))}
             </div>
@@ -172,6 +199,7 @@ export function StorefrontClient({
                     whatsappDigits={settings.whatsapp_digits}
                     contactEmail={settings.contact_email}
                     onSelect={setSelectedVehicle}
+                    onCallOrText={(v) => openCallOrText(v)}
                   />
                 ))}
               </div>
@@ -205,13 +233,24 @@ export function StorefrontClient({
           </div>
         </section>
 
-        <DealershipSections settings={settings} vehicles={vehicles} />
+        <DealershipSections
+          settings={settings}
+          vehicles={vehicles}
+          onOpenCallOrText={() => openCallOrText(null)}
+        />
       </main>
 
       <VehicleDetailModal
         vehicle={selectedVehicle}
         settings={settings}
         onClose={() => setSelectedVehicle(null)}
+        onOpenCallOrText={(v) => openCallOrText(v)}
+      />
+
+      <CallOrTextModal
+        open={callOrTextModal.open}
+        vehicle={callOrTextModal.vehicle}
+        onClose={() => setCallOrTextModal({ open: false, vehicle: null })}
       />
     </div>
   );

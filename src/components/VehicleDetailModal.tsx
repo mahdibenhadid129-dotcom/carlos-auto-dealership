@@ -10,6 +10,7 @@ import {
   Info,
   Mail,
   Palette,
+  PhoneCall,
   Settings2,
   ShieldCheck,
   X,
@@ -19,6 +20,7 @@ import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import {
   buildMailtoUrl,
   buildWhatsAppUrl,
+  CALL_TEXT_PHONE_DISPLAY,
   formatCurrency,
   formatMileage,
 } from "@/lib/validation";
@@ -28,12 +30,14 @@ interface VehicleDetailModalProps {
   vehicle: Vehicle | null;
   settings: SiteSettings;
   onClose: () => void;
+  onOpenCallOrText: (vehicle: Vehicle) => void;
 }
 
 export function VehicleDetailModal({
   vehicle,
   settings,
   onClose,
+  onOpenCallOrText,
 }: VehicleDetailModalProps) {
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
 
@@ -282,7 +286,7 @@ export function VehicleDetailModal({
                   className="flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-600/20 px-4 py-3 text-sm font-bold text-emerald-300 transition hover:bg-emerald-600/30 hover:text-white"
                 >
                   <WhatsAppIcon className="h-4 w-4 text-[#10B981]" />
-                  <span>Inquire on WhatsApp ({settings.phone_display})</span>
+                  <span>WhatsApp Only ({settings.phone_display})</span>
                 </a>
 
                 <a
@@ -292,6 +296,15 @@ export function VehicleDetailModal({
                   <Mail className="h-4 w-4 shrink-0" />
                   <span>Email Us Directly</span>
                 </a>
+
+                <button
+                  type="button"
+                  onClick={() => onOpenCallOrText(vehicle)}
+                  className="glow-btn-gold flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-black transition active:scale-[0.98]"
+                >
+                  <PhoneCall className="h-4 w-4 shrink-0" />
+                  <span>Call / Text: {CALL_TEXT_PHONE_DISPLAY}</span>
+                </button>
               </div>
 
               {/* Mandatory Legal Disclaimer inside Financing Box */}
